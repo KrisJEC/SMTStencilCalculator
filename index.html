@@ -42,6 +42,7 @@ a{color:var(--blue)}
 .rec p{margin:6px 0}
 button.apply{font-size:16px;font-weight:bold;padding:10px 16px;border:2px solid var(--ink);border-radius:6px;background:var(--yellow);cursor:pointer}
 button.apply:focus{outline:3px solid var(--blue)}
+.cap{display:block;text-align:center;font-size:13px;font-weight:bold;color:#203b59;line-height:1.2;margin-top:2px}
 .ill{display:block;width:min(100%,180px);height:auto;margin:6px auto 0;font-weight:normal}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-bottom:12px}
 .left{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -68,11 +69,11 @@ button.apply:focus{outline:3px solid var(--blue)}
 <label>Shape<select id="shape"><option value="rect">Rectangle / square</option><option value="circle">Circle</option></select><img class="ill" src="./drawings/shape.svg" width="320" height="180" alt="Examples of rectangle, square, rounded rectangle and circle apertures." loading="lazy"></label>
 </div>
 <div class="row" style="margin-top:12px">
-<label>Thickness<small>stencil foil</small><input id="t" type="number" step="any" min="0" inputmode="decimal" value="0.125"><img class="ill" src="./drawings/thickness.svg" width="320" height="180" alt="Stencil foil thickness T measured across the foil faces." loading="lazy"></label>
-<label class="r">Length<small>opening</small><input id="l" type="number" step="any" min="0" inputmode="decimal" value="0.5"><img class="ill" src="./drawings/length.svg" width="320" height="180" alt="Length L measured edge to edge along the horizontal side of the opening." loading="lazy"></label>
-<label class="r">Width<small>opening</small><input id="w" type="number" step="any" min="0" inputmode="decimal" value="0.3"><img class="ill" src="./drawings/width.svg" width="320" height="180" alt="Width W measured edge to edge along the vertical side of the opening." loading="lazy"></label>
-<label class="r">Corner radius<small>0 = square corners</small><input id="r" type="number" step="any" min="0" inputmode="decimal" value="0"><img class="ill" src="./drawings/corner-radius.svg" width="320" height="180" alt="Corner radius R from the arc centre to the rounded corner." loading="lazy"></label>
-<label class="c" hidden>Diameter<small>opening</small><input id="d" type="number" step="any" min="0" inputmode="decimal" value="0.5"><img class="ill" src="./drawings/diameter.svg" width="320" height="180" alt="Diameter D measured straight across a circular opening through its centre." loading="lazy"></label>
+<label>Thickness<small>stencil foil</small><input id="t" type="number" step="any" min="0" inputmode="decimal" value="0.125"><img class="ill" src="./drawings/thickness.svg" width="320" height="180" alt="Stencil foil thickness T measured across the foil faces." loading="lazy"><span class="cap">Foil thickness</span></label>
+<label class="r">Length<small>opening</small><input id="l" type="number" step="any" min="0" inputmode="decimal" value="0.5"><img class="ill" src="./drawings/length.svg" width="320" height="180" alt="Length L measured edge to edge along the horizontal side of the opening." loading="lazy"><span class="cap">Overall opening length</span></label>
+<label class="r">Width<small>opening</small><input id="w" type="number" step="any" min="0" inputmode="decimal" value="0.3"><img class="ill" src="./drawings/width.svg" width="320" height="180" alt="Width W measured edge to edge along the vertical side of the opening." loading="lazy"><span class="cap">Overall opening width</span></label>
+<label class="r">Corner radius<small>0 = square corners</small><input id="r" type="number" step="any" min="0" inputmode="decimal" value="0"><img class="ill" src="./drawings/corner-radius.svg" width="320" height="180" alt="Corner radius R from the arc centre to the rounded corner." loading="lazy"><span class="cap">Radius to the corner arc</span></label>
+<label class="c" hidden>Diameter<small>opening</small><input id="d" type="number" step="any" min="0" inputmode="decimal" value="0.5"><img class="ill" src="./drawings/diameter.svg" width="320" height="180" alt="Diameter D measured straight across a circular opening through its centre." loading="lazy"><span class="cap">Diameter through the center</span></label>
 </div>
 </div>
 <div class="box rec" id="rec" hidden><h3>Recommended stencil corner radius</h3><div id="recb"></div><button type="button" class="apply" id="apply" hidden>Apply recommended radius</button></div>
