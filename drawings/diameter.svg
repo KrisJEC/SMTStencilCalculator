@@ -8,6 +8,6 @@
   </defs>
   <g font-family="Arial, Helvetica, sans-serif" stroke-width="1.6" stroke-linejoin="round">
     <rect x="0" y="0" width="320" height="180" rx="0" fill="#fff" stroke="none"/>
-    <rect x="81" y="13" width="158" height="135" rx="6" fill="url(#steel)" stroke="#687b90"/><circle cx="160" cy="80" r="51" fill="#fff" stroke="#203b59"/><path d="M160 22V138" stroke="#687b90" fill="none" stroke-dasharray="4 4"/><path d="M109 80H211" stroke="#a06b12" fill="none" marker-end="url(#gold)" marker-start="url(#gold)"/><rect x="146" y="40" width="28" height="22" rx="4" fill="#fff4d5" stroke="none"/><text x="160" y="56" text-anchor="middle" font-size="16" font-weight="600" fill="#203b59">D</text><circle cx="160" cy="80" r="1.7" fill="#203b59" stroke="#203b59"/><text x="160" y="168" text-anchor="middle" font-size="15" font-weight="600" fill="#203b59">Diameter through the center</text>
+    <rect x="81" y="13" width="158" height="135" rx="6" fill="url(#steel)" stroke="#687b90"/><circle cx="160" cy="80" r="51" fill="#fff" stroke="#203b59"/><path d="M160 22V138" stroke="#687b90" fill="none" stroke-dasharray="4 4"/><path d="M109 80H211" stroke="#a06b12" fill="none" marker-end="url(#gold)" marker-start="url(#gold)"/><rect x="146" y="40" width="28" height="22" rx="4" fill="#fff4d5" stroke="none"/><text x="160" y="56" text-anchor="middle" font-size="16" font-weight="600" fill="#203b59">D</text><circle cx="160" cy="80" r="1.7" fill="#203b59" stroke="#203b59"/>
   </g>
 </svg>
