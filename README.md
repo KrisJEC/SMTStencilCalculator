@@ -1,6 +1,6 @@
 <p align="center"><a href="https://www.JourneyElectronics.com"><img src="logo.png" alt="Journey Electronics Corp." width="300"></a></p>
 
-# SMT Stencil Calculator
+<h1 align="center"><font color="#0000FF">SMT Stencil Calculator</font></h1>
 
 Small, dependency-free Python script (3.8+) that calculates stencil aperture
 **area ratio**, **aspect ratio**, **circularity factor** and **rounded (corner-radius) apertures**.
@@ -59,3 +59,5 @@ These also run automatically on GitHub Actions.
 
 ---
 Provided by [Journey Electronics Corp.](https://www.JourneyElectronics.com)
+
+_Styling follows the JEC logo palette (blue `#0000FF`, yellow, magenta, black). Terminal output uses blue/yellow when run in a colour terminal (set `NO_COLOR=1` to disable)._

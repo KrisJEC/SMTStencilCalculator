@@ -8,6 +8,7 @@ consistent (all mm, or all mils, ...).
 import argparse
 import json
 import math
+import os
 import sys
 
 
@@ -76,6 +77,10 @@ def main(argv=None):
     if a.json:
         print(json.dumps(res, indent=2))
     else:
+        c = sys.stdout.isatty() and "NO_COLOR" not in os.environ
+        blue, yel, rst = ("\033[1;34m", "\033[1;33m", "\033[0m") if c else ("", "", "")
+        print(f"{blue}JEC - Journey Electronics Corp. | Stencil Aperture Calculator{rst}")
+        print(f"{yel}{'-' * 58}{rst}")
         print(f"Aperture area       : {res['aperture_area']:.5f}")
         print(f"Aperture perimeter  : {res['aperture_perimeter']:.5f}")
         print(f"Area ratio          : {res['area_ratio']:.3f}  ({'OK' if res['area_ratio_ok'] else 'BELOW 0.66'})")
