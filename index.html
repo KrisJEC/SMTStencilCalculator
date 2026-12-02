@@ -12,14 +12,21 @@ header{text-align:center;padding:16px 16px 8px;border-bottom:6px solid var(--yel
 header img{max-width:260px;width:70%}
 h1{margin:8px 0 0;font-size:24px;color:var(--blue)}
 main{max-width:1100px;margin:0 auto;padding:16px}
-.card{border:2px solid var(--ink);border-radius:8px;padding:16px;margin-bottom:16px}
+.card{border:2px solid var(--ink);border-radius:8px;padding:12px 16px;margin-bottom:12px}
 .card h2{margin:0 0 12px;font-size:18px;color:var(--blue)}
 .row{display:flex;flex-wrap:wrap;gap:12px}
-label{display:block;font-weight:bold;font-size:14px;flex:1 1 140px}
+label{display:block;font-weight:bold;font-size:14px;flex:1 1 100px;min-width:0}
 label small{display:block;font-weight:normal;color:#555}
-input,select{width:100%;font-size:18px;padding:8px;margin-top:4px;border:2px solid var(--ink);border-radius:6px}
+input,select{width:100%;font-size:17px;padding:6px 8px;margin-top:4px;border:2px solid var(--ink);border-radius:6px}
 input:focus,select:focus{outline:3px solid var(--yellow)}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.rc{padding:8px 10px}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rh h3{margin:0;font-size:18px;font-weight:bold}
+.rv{text-align:right;line-height:1.15}
+.rc .rv span{font-size:26px}
+.rc .ill{width:min(100%,150px);margin:4px auto 0}
+#pcb p{margin:6px 0 0}#pcb p small{display:block;font-size:15px;font-weight:normal}
 .box{border:2px solid var(--ink);border-radius:8px;padding:10px;background:#fafaff}
 .box b{display:block;font-size:13px}
 .box span{font-size:28px;font-weight:bold;color:var(--blue)}
@@ -59,7 +66,7 @@ button.apply:focus{outline:3px solid var(--blue)}
 <label>Shape<select id="shape"><option value="rect">Rectangle / square</option><option value="circle">Circle</option></select><img class="ill" src="./drawings/shape.svg" width="320" height="180" alt="Examples of rectangle, square, rounded rectangle and circle apertures." loading="lazy"></label>
 </div>
 <div class="row" style="margin-top:12px">
-<label>Stencil thickness<small>foil thickness</small><input id="t" type="number" step="any" min="0" inputmode="decimal" value="0.125"><img class="ill" src="./drawings/thickness.svg" width="320" height="180" alt="Stencil foil thickness T measured across the foil faces." loading="lazy"></label>
+<label>Thickness<small>stencil foil</small><input id="t" type="number" step="any" min="0" inputmode="decimal" value="0.125"><img class="ill" src="./drawings/thickness.svg" width="320" height="180" alt="Stencil foil thickness T measured across the foil faces." loading="lazy"></label>
 <label class="r">Length<small>opening</small><input id="l" type="number" step="any" min="0" inputmode="decimal" value="0.5"><img class="ill" src="./drawings/length.svg" width="320" height="180" alt="Length L measured edge to edge along the horizontal side of the opening." loading="lazy"></label>
 <label class="r">Width<small>opening</small><input id="w" type="number" step="any" min="0" inputmode="decimal" value="0.3"><img class="ill" src="./drawings/width.svg" width="320" height="180" alt="Width W measured edge to edge along the vertical side of the opening." loading="lazy"></label>
 <label class="r">Corner radius<small>0 = square corners</small><input id="r" type="number" step="any" min="0" inputmode="decimal" value="0"><img class="ill" src="./drawings/corner-radius.svg" width="320" height="180" alt="Corner radius R from the arc centre to the rounded corner." loading="lazy"></label>
@@ -76,12 +83,12 @@ button.apply:focus{outline:3px solid var(--blue)}
 <h2>2. Results</h2>
 <div id="err" class="err"></div>
 <div class="res" id="res">
-<div class="box"><b>Area ratio</b><span id="ar">-</span><em id="arn"></em><img class="ill" src="./drawings/area-ratio.svg" width="320" height="180" alt="Area ratio: opening area divided by the interior wall area, perimeter times thickness." loading="lazy"></div>
-<div class="box"><b>Aspect ratio</b><span id="as">-</span><em id="asn"></em><img class="ill" src="./drawings/aspect-ratio.svg" width="320" height="180" alt="Aspect ratio: smallest opening dimension divided by stencil thickness." loading="lazy"></div>
-<div class="box"><b>Circularity factor</b><span id="cf">-</span><em>1.00 = perfect circle</em><img class="ill" src="./drawings/circularity.svg" width="320" height="180" alt="Circularity examples: circle 1.000, rounded square 0.933, sharp square 0.785." loading="lazy"></div>
-<div class="box"><b>Opening area</b><span id="ac">-</span><em id="acu"></em><img class="ill" src="./drawings/opening-area.svg" width="320" height="180" alt="Opening area: the full flat area of the aperture opening." loading="lazy"></div>
+<div class="box rc"><div class="rh"><h3>Area ratio</h3><div class="rv"><span id="ar">-</span><em id="arn"></em></div></div><img class="ill" src="./drawings/area-ratio.svg" width="320" height="180" alt="Area ratio: opening area divided by the interior wall area, perimeter times thickness." loading="lazy"></div>
+<div class="box rc"><div class="rh"><h3>Aspect ratio</h3><div class="rv"><span id="as">-</span><em id="asn"></em></div></div><img class="ill" src="./drawings/aspect-ratio.svg" width="320" height="180" alt="Aspect ratio: smallest opening dimension divided by stencil thickness." loading="lazy"></div>
+<div class="box rc"><div class="rh"><h3>Circularity</h3><div class="rv"><span id="cf">-</span><em>1.00 = circle</em></div></div><img class="ill" src="./drawings/circularity.svg" width="320" height="180" alt="Circularity examples: circle 1.000, rounded square 0.933, sharp square 0.785." loading="lazy"></div>
+<div class="box rc"><div class="rh"><h3>Opening area</h3><div class="rv"><span id="ac">-</span><em id="acu"></em></div></div><img class="ill" src="./drawings/opening-area.svg" width="320" height="180" alt="Opening area: the full flat area of the aperture opening." loading="lazy"></div>
 </div>
-<div class="box" id="pc" style="margin-top:12px" hidden><b>Paste &amp; coating (Journey policy)</b><div id="pcb"></div></div>
+<div class="box" id="pc" style="margin-top:10px" hidden><b>Paste &amp; coating (Journey policy)</b><div id="pcb"></div></div>
 <div class="box rec" id="rec" style="margin-top:12px" hidden><h3>Recommended stencil corner radius</h3><div id="recb"></div><button type="button" class="apply" id="apply" hidden>Apply recommended radius</button></div>
 <p class="note">Area ratio = opening area / aperture wall area (IPC-7525, want 0.66 or more).
 Aspect ratio = smallest opening dimension / thickness (want 1.5 or more).
@@ -153,11 +160,10 @@ function renderRec(msg,circle,tU,lU,wU,dU,u){
   const minMm=circle?D:(L!==undefined&&W!==undefined?Math.min(L,W):NaN);
   if(!(t>0)||!(minMm>0)||!Number.isFinite(minMm)) return;
   const pc=Recommend.pasteCoating(minMm);
-  let h="<p><b>"+(pc.paste==="T5"?"Type 5 paste (special order)":"Standard Type 4 paste")+"</b> for the smallest opening dimension "+dispMm(minMm)+" mm"+(pc.specialOrder?" (below the 0.250 mm cutoff)":(pc.nanoRequired?" (below the 0.300 mm cutoff)":""))+".</p>";
-  if(pc.nanoRequired) h+="<p><b>Nanocoating required</b> (smallest dimension under 0.300 mm).</p>";
-  else h+="<p>Nanocoating is not required by this rule (smallest dimension 0.300 mm or more).</p>";
+  let h="<p><b>"+(pc.paste==="T5"?"Type 5 paste (special order)":"Standard Type 4 paste")+"</b><small>for the smallest opening dimension "+dispMm(minMm)+" mm.</small></p>";
+  h+=pc.nanoRequired?"<p><b>Nanocoating required</b><small>(smallest dimension under 0.300 mm).</small></p>":"<p><b>Nanocoating not required by this rule</b><small>(smallest dimension 0.300 mm or more).</small></p>";
   if(pc.specialOrder) h+="<p class='note'>Special-order T5: lead time, minimum order quantity and order multiples apply and are confirmed at quote.</p>";
-  if(pc.processReview) h+="<p class='bad'><b>Process review needed.</b> This is outside verified paste supplier guidance. T5 is required here but does not guarantee the design is feasible.</p>";
+  if(pc.processReview) h+="<p class='bad'><b>Process review needed.</b> Outside verified paste supplier guidance. T5 is required here but does not guarantee the design is feasible.</p>";
   $("pcb").innerHTML=h;$("pc").hidden=false;
   if(circle||msg||L===undefined||W===undefined) return;
   const rec=Recommend.recommend(L,W,t,f);curRec=rec;
