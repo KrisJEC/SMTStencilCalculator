@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180" role="img" aria-labelledby="opening-area-title opening-area-desc">
+  <title id="opening-area-title">Aperture opening area A</title>
+  <desc id="opening-area-desc">The gold fill shows the full planar area inside the rounded aperture perimeter.</desc>
+  <defs>
+    <linearGradient id="steel" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#e4eaf0"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+    <marker id="gold" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#a06b12"/></marker>
+    <marker id="navy" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#203b59"/></marker>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif" stroke-width="1.6" stroke-linejoin="round">
+    <rect x="0" y="0" width="320" height="180" rx="0" fill="#fff" stroke="none"/>
+    <rect x="24" y="15" width="272" height="117" rx="6" fill="url(#steel)" stroke="#687b90"/><rect x="61" y="36" width="198" height="75" rx="18" fill="#e7b94f" stroke="#a06b12"/><text x="160" y="84" text-anchor="middle" font-size="28" font-weight="600" fill="#203b59">A</text><text x="160" y="152" text-anchor="middle" font-size="14" font-weight="600" fill="#203b59">Rounded rectangle</text><text x="160" y="173" text-anchor="middle" font-size="16" font-weight="600" fill="#203b59">A = L × W − (4 − π) × R²</text>
+  </g>
+</svg>

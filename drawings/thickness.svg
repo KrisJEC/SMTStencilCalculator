@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180" role="img" aria-labelledby="thickness-title thickness-desc">
+  <title id="thickness-title">Stencil thickness T</title>
+  <desc id="thickness-desc">Isometric view. T spans the two foil faces along the same cut edge.</desc>
+  <defs>
+    <linearGradient id="steel" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#e4eaf0"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+    <marker id="gold" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#a06b12"/></marker>
+    <marker id="navy" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#203b59"/></marker>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif" stroke-width="1.6" stroke-linejoin="round">
+    <rect x="0" y="0" width="320" height="180" rx="0" fill="#fff" stroke="none"/>
+    <path d="M30 70L187 30 283 78 126 118Z" stroke="#687b90" fill="url(#steel)" /><path d="M30 70L126 118V136L30 88Z" stroke="#687b90" fill="#a8b4c3" /><path d="M126 118L283 78V96L126 136Z" stroke="#687b90" fill="#7e8c9f" /><path d="M97 71L170 52 211 73 138 92Z" stroke="#203b59" fill="#fff" /><path d="M97 71L170 52V63L111 78Z M170 52L211 73 197 77 170 63Z" stroke="#687b90" fill="#95a4b6" /><path d="M264 83L283 78V96L264 101Z" stroke="#a06b12" fill="#e7b94f" /><path d="M285 78H307 M285 96H307" stroke="#687b90" fill="none" stroke-dasharray="4 4"/><path d="M300 57V78" stroke="#a06b12" fill="none" marker-end="url(#gold)"/><path d="M300 117V96" stroke="#a06b12" fill="none" marker-end="url(#gold)"/><rect x="285" y="126" width="28" height="22" rx="4" fill="#fff4d5" stroke="none"/><text x="299" y="142" text-anchor="middle" font-size="16" font-weight="600" fill="#203b59">T</text><text x="152" y="162" text-anchor="middle" font-size="15" font-weight="600" fill="#203b59">Foil thickness</text>
+  </g>
+</svg>

@@ -30,6 +30,7 @@ input:focus,select:focus{outline:3px solid var(--yellow)}
 footer{text-align:center;font-size:13px;padding:16px;color:#444}
 a{color:var(--blue)}
 [hidden]{display:none!important}
+.ill{display:block;width:min(100%,180px);height:auto;margin:6px auto 0;font-weight:normal}
 </style>
 </head>
 <body>
@@ -41,25 +42,25 @@ a{color:var(--blue)}
 <div class="card">
 <h2>1. Enter your aperture</h2>
 <div class="row">
-<label>Units<select id="unit"><option value="mm">mm</option><option value="mil">mil (thousandths of an inch)</option></select></label>
-<label>Shape<select id="shape"><option value="rect">Rectangle / square</option><option value="circle">Circle</option></select></label>
+<label>Units<select id="unit"><option value="mm">mm</option><option value="mil">mil (thousandths of an inch)</option></select><img class="ill" src="./drawings/units.svg" width="320" height="180" alt="Ruler showing the same length in millimetres, mils, inches and micrometres." loading="lazy"></label>
+<label>Shape<select id="shape"><option value="rect">Rectangle / square</option><option value="circle">Circle</option></select><img class="ill" src="./drawings/shape.svg" width="320" height="180" alt="Examples of rectangle, square, rounded rectangle and circle apertures." loading="lazy"></label>
 </div>
 <div class="row" style="margin-top:12px">
-<label>Stencil thickness<small>foil thickness</small><input id="t" type="number" step="any" min="0" inputmode="decimal" value="0.125"></label>
-<label class="r">Length<small>opening</small><input id="l" type="number" step="any" min="0" inputmode="decimal" value="0.5"></label>
-<label class="r">Width<small>opening</small><input id="w" type="number" step="any" min="0" inputmode="decimal" value="0.3"></label>
-<label class="r">Corner radius<small>0 = square corners</small><input id="r" type="number" step="any" min="0" inputmode="decimal" value="0"></label>
-<label class="c" hidden>Diameter<small>opening</small><input id="d" type="number" step="any" min="0" inputmode="decimal" value="0.5"></label>
+<label>Stencil thickness<small>foil thickness</small><input id="t" type="number" step="any" min="0" inputmode="decimal" value="0.125"><img class="ill" src="./drawings/thickness.svg" width="320" height="180" alt="Stencil foil thickness T measured across the foil faces." loading="lazy"></label>
+<label class="r">Length<small>opening</small><input id="l" type="number" step="any" min="0" inputmode="decimal" value="0.5"><img class="ill" src="./drawings/length.svg" width="320" height="180" alt="Length L measured edge to edge along the horizontal side of the opening." loading="lazy"></label>
+<label class="r">Width<small>opening</small><input id="w" type="number" step="any" min="0" inputmode="decimal" value="0.3"><img class="ill" src="./drawings/width.svg" width="320" height="180" alt="Width W measured edge to edge along the vertical side of the opening." loading="lazy"></label>
+<label class="r">Corner radius<small>0 = square corners</small><input id="r" type="number" step="any" min="0" inputmode="decimal" value="0"><img class="ill" src="./drawings/corner-radius.svg" width="320" height="180" alt="Corner radius R from the arc centre to the rounded corner." loading="lazy"></label>
+<label class="c" hidden>Diameter<small>opening</small><input id="d" type="number" step="any" min="0" inputmode="decimal" value="0.5"><img class="ill" src="./drawings/diameter.svg" width="320" height="180" alt="Diameter D measured straight across a circular opening through its centre." loading="lazy"></label>
 </div>
 </div>
 <div class="card">
 <h2>2. Results</h2>
 <div id="err" class="err"></div>
 <div class="res" id="res">
-<div class="box"><b>Area ratio</b><span id="ar">-</span><em id="arn"></em></div>
-<div class="box"><b>Aspect ratio</b><span id="as">-</span><em id="asn"></em></div>
-<div class="box"><b>Circularity factor</b><span id="cf">-</span><em>1.00 = perfect circle</em></div>
-<div class="box"><b>Opening area</b><span id="ac">-</span><em id="acu"></em></div>
+<div class="box"><b>Area ratio</b><span id="ar">-</span><em id="arn"></em><img class="ill" src="./drawings/area-ratio.svg" width="320" height="180" alt="Area ratio: opening area divided by the interior wall area, perimeter times thickness." loading="lazy"></div>
+<div class="box"><b>Aspect ratio</b><span id="as">-</span><em id="asn"></em><img class="ill" src="./drawings/aspect-ratio.svg" width="320" height="180" alt="Aspect ratio: smallest opening dimension divided by stencil thickness." loading="lazy"></div>
+<div class="box"><b>Circularity factor</b><span id="cf">-</span><em>1.00 = perfect circle</em><img class="ill" src="./drawings/circularity.svg" width="320" height="180" alt="Circularity examples: circle 1.000, rounded square 0.933, sharp square 0.785." loading="lazy"></div>
+<div class="box"><b>Opening area</b><span id="ac">-</span><em id="acu"></em><img class="ill" src="./drawings/opening-area.svg" width="320" height="180" alt="Opening area: the full flat area of the aperture opening." loading="lazy"></div>
 </div>
 <p class="note">Area ratio = opening area / aperture wall area (IPC-7525, want 0.66 or more).
 Aspect ratio = smallest opening dimension / thickness (want 1.5 or more).

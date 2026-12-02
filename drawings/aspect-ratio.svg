@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180" role="img" aria-labelledby="aspect-ratio-title aspect-ratio-desc">
+  <title id="aspect-ratio-title">Aspect ratio</title>
+  <desc id="aspect-ratio-desc">Cross-section. The smallest opening dimension divided by the foil thickness T. For a circle, the smallest dimension is D.</desc>
+  <defs>
+    <linearGradient id="steel" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#e4eaf0"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+    <marker id="gold" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#a06b12"/></marker>
+    <marker id="navy" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#203b59"/></marker>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif" stroke-width="1.6" stroke-linejoin="round">
+    <rect x="0" y="0" width="320" height="180" rx="0" fill="#fff" stroke="none"/>
+    <rect x="26" y="69" width="82" height="51" rx="2" fill="url(#steel)" stroke="#687b90"/><rect x="212" y="69" width="82" height="51" rx="2" fill="url(#steel)" stroke="#687b90"/><path d="M108 68V25 M212 68V25" stroke="#687b90" fill="none" stroke-dasharray="4 4"/><path d="M108 44H212" stroke="#a06b12" fill="none" marker-end="url(#gold)" marker-start="url(#gold)"/><text x="160" y="34" text-anchor="middle" font-size="15" font-weight="600" fill="#203b59">Wmin</text><path d="M211 69H245 M211 120H245" stroke="#687b90" fill="none" stroke-dasharray="4 4"/><path d="M232 69V120" stroke="#203b59" fill="none" marker-end="url(#navy)" marker-start="url(#navy)"/><rect x="241" y="83" width="28" height="22" rx="4" fill="#fff4d5" stroke="none"/><text x="255" y="99" text-anchor="middle" font-size="16" font-weight="600" fill="#203b59">T</text><text x="160" y="149" text-anchor="middle" font-size="18" font-weight="600" fill="#203b59">Wmin ÷ T</text><text x="160" y="170" text-anchor="middle" font-size="13" font-weight="600" fill="#203b59">Cross-section · not to scale</text>
+  </g>
+</svg>
