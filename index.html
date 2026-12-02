@@ -30,6 +30,11 @@ input:focus,select:focus{outline:3px solid var(--yellow)}
 footer{text-align:center;font-size:13px;padding:16px;color:#444}
 a{color:var(--blue)}
 [hidden]{display:none!important}
+.rec{border:2px solid var(--blue);background:#f4f6ff}
+.rec h3{margin:0 0 6px;font-size:16px;color:var(--blue)}
+.rec p{margin:6px 0}
+button.apply{font-size:16px;font-weight:bold;padding:10px 16px;border:2px solid var(--ink);border-radius:6px;background:var(--yellow);cursor:pointer}
+button.apply:focus{outline:3px solid var(--blue)}
 .ill{display:block;width:min(100%,180px);height:auto;margin:6px auto 0;font-weight:normal}
 </style>
 </head>
@@ -62,12 +67,16 @@ a{color:var(--blue)}
 <div class="box"><b>Circularity factor</b><span id="cf">-</span><em>1.00 = perfect circle</em><img class="ill" src="./drawings/circularity.svg" width="320" height="180" alt="Circularity examples: circle 1.000, rounded square 0.933, sharp square 0.785." loading="lazy"></div>
 <div class="box"><b>Opening area</b><span id="ac">-</span><em id="acu"></em><img class="ill" src="./drawings/opening-area.svg" width="320" height="180" alt="Opening area: the full flat area of the aperture opening." loading="lazy"></div>
 </div>
+<div class="box" id="pc" style="margin-top:12px" hidden><b>Paste &amp; coating (Journey policy)</b><div id="pcb"></div></div>
+<div class="box rec" id="rec" style="margin-top:12px" hidden><h3>Recommended stencil corner radius</h3><div id="recb"></div><button type="button" class="apply" id="apply" hidden>Apply recommended radius</button></div>
 <p class="note">Area ratio = opening area / aperture wall area (IPC-7525, want 0.66 or more).
 Aspect ratio = smallest opening dimension / thickness (want 1.5 or more).
 Circularity = 4&pi; &times; area / perimeter&sup2;. Corner radius rounds the corners of a rectangle.</p>
+<p class="note">Recommendations are paste-layer stencil guidance only. Copper land patterns should follow the component maker's drawing. Circles have no corner radius.</p>
 </div>
 </main>
 <footer>Provided by <a href="https://www.JourneyElectronics.com">Journey Electronics Corp.</a> &middot; Guideline values only; verify with your stencil supplier.</footer>
+<script src="recommend.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const MM_PER_MIL=0.0254, TOL=1e-9, FIELDS=["t","l","w","r","d"];
@@ -113,6 +122,7 @@ function calc(){
   }
   $("err").textContent=msg;
   const ids=["ar","as","cf","ac"];
+  renderRec(msg,circle,t,l,w,d,u);
   if(msg){ids.forEach(i=>$(i).textContent="-");["arn","asn","acu"].forEach(i=>{$(i).textContent="";$(i).className="";});return;}
   const arOk=ar>=0.66-TOL, asOk=as>=1.5-TOL;
   $("ar").textContent=near(ar,0.66);
@@ -122,6 +132,47 @@ function calc(){
   $("cf").textContent=cf.toFixed(3);
   $("ac").textContent=area.toPrecision(4);$("acu").textContent=u+"\u00b2";
 }
+let curRec=null;
+const dispLen=v=>{const x=v/factor($("unit").value);return fmt(Number(x.toPrecision(3)))+" "+$("unit").value;};
+const dispMm=v=>fmt(Number(v.toPrecision(4)));
+function renderRec(msg,circle,tU,lU,wU,dU,u){
+  curRec=null;$("pc").hidden=true;$("rec").hidden=true;$("apply").hidden=true;
+  const f=factor(u);
+  // canonical mm for all decisions
+  const t=mm.t,L=mm.l,W=mm.w,D=mm.d;
+  const minMm=circle?D:(L!==undefined&&W!==undefined?Math.min(L,W):NaN);
+  if(!(t>0)||!(minMm>0)||!Number.isFinite(minMm)) return;
+  const pc=Recommend.pasteCoating(minMm);
+  let h="<p><b>"+(pc.paste==="T5"?"Type 5 paste (special order)":"Standard Type 4 paste")+"</b> for the smallest opening dimension "+dispMm(minMm)+" mm.</p>";
+  if(pc.nanoRequired) h+="<p><b>Nanocoating required</b> (smallest dimension under 0.300 mm).</p>";
+  else h+="<p>Nanocoating is not required by this rule (smallest dimension 0.300 mm or more).</p>";
+  if(pc.specialOrder) h+="<p class='note'>Special-order T5: lead time, minimum order quantity and order multiples apply and are confirmed at quote.</p>";
+  if(pc.processReview) h+="<p class='bad'><b>Process review needed.</b> This is outside verified paste supplier guidance. T5 is required here but does not guarantee the design is feasible.</p>";
+  $("pcb").innerHTML=h;$("pc").hidden=false;
+  if(circle||msg||L===undefined||W===undefined) return;
+  const rec=Recommend.recommend(L,W,t);curRec=rec;
+  let r="";
+  if(rec.status==="ok"){
+    r+="<p><span>"+dispLen(rec.radius)+"</span></p>";
+    r+="<p>"+(rec.reason==="start"?"Starting radius of 2 &times; the maximum grain diameter of "+pc.paste+" paste ("+(pc.paste==="T5"?"25":"38")+" &micro;m). It passes the area ratio (0.66) and aspect ratio (1.5) targets. This is a starting heuristic, not a universal minimum."
+      :"The starting radius ("+dispLen(rec.startRadius)+") is too low for the 0.66 area ratio target, so this is the smallest larger radius that passes.")+"</p>";
+    r+="<p>Opening area with this radius: "+Number((rec.area/(f*f)).toPrecision(4))+" "+u+"&sup2;. Area removed versus square corners: "+rec.removedPct.toFixed(2)+"% (also the theoretical paste-volume reduction at the same thickness).</p>";
+    $("apply").hidden=false;
+  } else {
+    r+="<p class='bad'><b>Review stencil thickness or aperture size.</b></p>";
+    r+="<p>"+({aspect:"Aspect ratio is below 1.5, so a corner radius cannot fix it.",
+      nofit:"The starting radius ("+dispLen(rec.startRadius)+") is larger than half the smaller side ("+dispLen(rec.maxRadius)+").",
+      area:"No eligible radius reaches the 0.66 area ratio target (best possible is about "+(rec.peakAreaRatio===undefined?"":rec.peakAreaRatio.toFixed(2))+")."}[rec.reason])+"</p>";
+    r+="<p class='note'>The paste and coating flags above still apply.</p>";
+  }
+  $("recb").innerHTML=r;$("rec").hidden=false;
+}
+$("apply").addEventListener("click",()=>{
+  if(!curRec||curRec.status!=="ok") return;
+  mm.r=curRec.radius; // exact value, so the applied radius keeps its passing status
+  $("r").value=fmt(curRec.radius/factor($("unit").value));
+  calc();
+});
 FIELDS.forEach(id=>{$(id).addEventListener("input",()=>{onField(id);calc();});onField(id);});
 $("unit").addEventListener("change",()=>{onUnit();calc();});
 $("shape").addEventListener("change",calc);

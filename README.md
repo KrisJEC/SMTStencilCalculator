@@ -63,3 +63,7 @@ These also run automatically on GitHub Actions.
 Provided by [Journey Electronics Corp.](https://www.JourneyElectronics.com)
 
 _Styling follows the JEC logo palette (blue `#0000FF`, yellow, magenta, black). Terminal output uses blue/yellow when run in a colour terminal (set `NO_COLOR=1` to disable)._
+
+## Corner-radius recommendation
+
+For rectangles/squares the web page recommends a stencil corner radius (paste-layer guidance only; copper land patterns follow the component maker's drawing) and has an **Apply recommended radius** button. The CLI has `--recommend` (values in mm). Rules: min(L,W) or D >= 0.300 mm standard T4, no nano required by this rule; 0.250 to <0.300 mm T4 with nanocoating; <0.250 mm special-order T5 with nanocoating. Start radius = 2x max grain (T4 0.076 mm, T5 0.050 mm), raised only if area ratio (0.66) needs it; aspect ratio target 1.5. Process review flag is below 0.200 mm (assumed value, to be confirmed).
