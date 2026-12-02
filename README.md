@@ -4,6 +4,8 @@
 
 **Easiest: open the [web calculator](https://krisjec.github.io/SMTStencilCalculator/)** - no install, just type your numbers. (The link is case-sensitive.)
 
+The web page can also read a solder paste Gerber file (step 3, runs in your browser, nothing is uploaded) and tell you the stencil powder type and whether nanocoating is needed.
+
 Small, dependency-free Python script (3.8+) that calculates stencil aperture
 **area ratio**, **aspect ratio**, **circularity factor** and **rounded (corner-radius) apertures**.
 
