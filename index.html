@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stencil Aperture Calculator | Journey Electronics Corp.</title>
+<style>
+:root{--blue:#0000ff;--yellow:#ffeb3f;--magenta:#f03fff;--purple:#93278f;--ink:#000;--ok:#0a7d2c;--bad:#c00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+header{text-align:center;padding:16px 16px 8px;border-bottom:6px solid var(--yellow)}
+header img{max-width:260px;width:70%}
+h1{margin:8px 0 0;font-size:24px;color:var(--blue)}
+main{max-width:720px;margin:0 auto;padding:16px}
+.card{border:2px solid var(--ink);border-radius:8px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:18px;color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+label{display:block;font-weight:bold;font-size:14px;flex:1 1 140px}
+label small{display:block;font-weight:normal;color:#555}
+input,select{width:100%;font-size:18px;padding:8px;margin-top:4px;border:2px solid var(--ink);border-radius:6px}
+input:focus,select:focus{outline:3px solid var(--yellow)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.box{border:2px solid var(--ink);border-radius:8px;padding:10px;background:#fafaff}
+.box b{display:block;font-size:13px}
+.box span{font-size:28px;font-weight:bold;color:var(--blue)}
+.box em{display:block;font-size:13px;font-style:normal}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.err{color:var(--bad);font-weight:bold}
+.note{font-size:13px;color:#444}
+footer{text-align:center;font-size:13px;padding:16px;color:#444}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<header>
+<a href="https://www.JourneyElectronics.com"><img src="logo.png" alt="Journey Electronics Corp."></a>
+<h1>Stencil Aperture Calculator</h1>
+</header>
+<main>
+<div class="card">
+<h2>1. Enter your aperture</h2>
+<div class="row">
+<label>Units<select id="unit"><option value="mm">mm</option><option value="mil">mil (thousandths of an inch)</option></select></label>
+<label>Shape<select id="shape"><option value="rect">Rectangle / square</option><option value="circle">Circle</option></select></label>
+</div>
+<div class="row" style="margin-top:12px">
+<label>Stencil thickness<small>foil thickness</small><input id="t" type="number" step="any" min="0" inputmode="decimal" value="0.125"></label>
+<label class="r">Length<small>opening</small><input id="l" type="number" step="any" min="0" inputmode="decimal" value="0.5"></label>
+<label class="r">Width<small>opening</small><input id="w" type="number" step="any" min="0" inputmode="decimal" value="0.3"></label>
+<label class="r">Corner radius<small>0 = square corners</small><input id="r" type="number" step="any" min="0" inputmode="decimal" value="0"></label>
+<label class="c" hidden>Diameter<small>opening</small><input id="d" type="number" step="any" min="0" inputmode="decimal" value="0.5"></label>
+</div>
+</div>
+<div class="card">
+<h2>2. Results</h2>
+<div id="err" class="err"></div>
+<div class="res" id="res">
+<div class="box"><b>Area ratio</b><span id="ar">-</span><em id="arn"></em></div>
+<div class="box"><b>Aspect ratio</b><span id="as">-</span><em id="asn"></em></div>
+<div class="box"><b>Circularity factor</b><span id="cf">-</span><em>1.00 = perfect circle</em></div>
+<div class="box"><b>Opening area</b><span id="ac">-</span><em id="acu"></em></div>
+</div>
+<p class="note">Area ratio = opening area / aperture wall area (IPC-7525, want 0.66 or more).
+Aspect ratio = smallest opening dimension / thickness (want 1.5 or more).
+Circularity = 4&pi; &times; area / perimeter&sup2;. Corner radius rounds the corners of a rectangle.</p>
+</div>
+</main>
+<footer>Provided by <a href="https://www.JourneyElectronics.com">Journey Electronics Corp.</a> &middot; Guideline values only; verify with your stencil supplier.</footer>
+<script>
+const $=id=>document.getElementById(id);
+function calc(){
+  const circle=$("shape").value==="circle", u=$("unit").value;
+  document.querySelectorAll(".r").forEach(e=>e.hidden=circle);
+  document.querySelectorAll(".c").forEach(e=>e.hidden=!circle);
+  const t=parseFloat($("t").value),l=parseFloat($("l").value),w=parseFloat($("w").value),
+        r=parseFloat($("r").value)||0,d=parseFloat($("d").value);
+  let area,per,small,msg="";
+  if(!(t>0)) msg="Enter a stencil thickness greater than 0.";
+  else if(circle){ if(!(d>0)) msg="Enter a diameter greater than 0."; else {area=Math.PI*d*d/4;per=Math.PI*d;small=d;} }
+  else if(!(l>0&&w>0)) msg="Enter a length and width greater than 0.";
+  else if(r<0||r>Math.min(l,w)/2+1e-12) msg="Corner radius must be between 0 and half of the smaller side ("+Math.min(l,w)/2+" "+u+").";
+  else {area=l*w-(4-Math.PI)*r*r;per=2*(l+w)-(8-2*Math.PI)*r;small=Math.min(l,w);}
+  $("err").textContent=msg;
+  const ids=["ar","as","cf","ac"];
+  if(msg){ids.forEach(i=>$(i).textContent="-");["arn","asn","acu"].forEach(i=>$(i).textContent="");return;}
+  const ar=area/(per*t),as=small/t,cf=4*Math.PI*area/(per*per);
+  $("ar").textContent=ar.toFixed(2);
+  $("arn").textContent=ar>=0.66?"OK (0.66 or more)":"Too low (below 0.66)";$("arn").className=ar>=0.66?"ok":"bad";
+  $("as").textContent=as.toFixed(2);
+  $("asn").textContent=as>=1.5?"OK (1.5 or more)":"Too low (below 1.5)";$("asn").className=as>=1.5?"ok":"bad";
+  $("cf").textContent=cf.toFixed(3);
+  $("ac").textContent=area.toPrecision(4);$("acu").textContent=u+"²";
+}
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",calc));
+calc();
+</script>
+</body>
+</html>

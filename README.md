@@ -2,6 +2,8 @@
 
 <h1 align="center"><font color="#0000FF">SMT Stencil Calculator</font></h1>
 
+**Easiest: open the web calculator** (link below once published) - no install, just type your numbers.
+
 Small, dependency-free Python script (3.8+) that calculates stencil aperture
 **area ratio**, **aspect ratio**, **circularity factor** and **rounded (corner-radius) apertures**.
 
