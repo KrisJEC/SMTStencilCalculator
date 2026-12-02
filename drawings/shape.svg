@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180" role="img" aria-labelledby="shape-title shape-desc">
+  <title id="shape-title">Aperture shapes</title>
+  <desc id="shape-desc">Plan views of a rectangle, rounded rectangle, square, and circle.</desc>
+  <defs>
+    <linearGradient id="steel" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#e4eaf0"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+    <marker id="gold" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#a06b12"/></marker>
+    <marker id="navy" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#203b59"/></marker>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif" stroke-width="1.6" stroke-linejoin="round">
+    <rect x="0" y="0" width="320" height="180" rx="0" fill="#fff" stroke="none"/>
+    <rect x="23" y="14" width="131" height="50" rx="6" fill="url(#steel)" stroke="#687b90"/><rect x="50.5" y="24" width="76" height="30" rx="0" fill="#fff" stroke="#203b59"/><text x="88.5" y="81" text-anchor="middle" font-size="14" font-weight="600" fill="#203b59">Rectangle</text><rect x="166" y="14" width="131" height="50" rx="6" fill="url(#steel)" stroke="#687b90"/><rect x="193.5" y="24" width="76" height="30" rx="12" fill="#fff" stroke="#203b59"/><text x="231.5" y="81" text-anchor="middle" font-size="14" font-weight="600" fill="#203b59">Rounded rect.</text><rect x="23" y="94" width="131" height="50" rx="6" fill="url(#steel)" stroke="#687b90"/><rect x="71.5" y="102" width="34" height="34" rx="0" fill="#fff" stroke="#203b59"/><text x="88.5" y="161" text-anchor="middle" font-size="14" font-weight="600" fill="#203b59">Square</text><rect x="166" y="94" width="131" height="50" rx="6" fill="url(#steel)" stroke="#687b90"/><circle cx="231.5" cy="119" r="17" fill="#fff" stroke="#203b59"/><text x="231.5" y="161" text-anchor="middle" font-size="14" font-weight="600" fill="#203b59">Circle</text>
+  </g>
+</svg>

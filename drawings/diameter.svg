@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180" role="img" aria-labelledby="diameter-title diameter-desc">
+  <title id="diameter-title">Aperture diameter D</title>
+  <desc id="diameter-desc">D crosses the circular opening through its center and touches both edges.</desc>
+  <defs>
+    <linearGradient id="steel" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#e4eaf0"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+    <marker id="gold" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#a06b12"/></marker>
+    <marker id="navy" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#203b59"/></marker>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif" stroke-width="1.6" stroke-linejoin="round">
+    <rect x="0" y="0" width="320" height="180" rx="0" fill="#fff" stroke="none"/>
+    <rect x="81" y="13" width="158" height="135" rx="6" fill="url(#steel)" stroke="#687b90"/><circle cx="160" cy="80" r="51" fill="#fff" stroke="#203b59"/><path d="M160 22V138" stroke="#687b90" fill="none" stroke-dasharray="4 4"/><path d="M109 80H211" stroke="#a06b12" fill="none" marker-end="url(#gold)" marker-start="url(#gold)"/><rect x="146" y="40" width="28" height="22" rx="4" fill="#fff4d5" stroke="none"/><text x="160" y="56" text-anchor="middle" font-size="16" font-weight="600" fill="#203b59">D</text><circle cx="160" cy="80" r="1.7" fill="#203b59" stroke="#203b59"/><text x="160" y="168" text-anchor="middle" font-size="15" font-weight="600" fill="#203b59">Diameter through the center</text>
+  </g>
+</svg>

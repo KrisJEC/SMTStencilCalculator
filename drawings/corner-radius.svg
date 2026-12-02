@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180" role="img" aria-labelledby="corner-radius-title corner-radius-desc">
+  <title id="corner-radius-title">Corner radius R</title>
+  <desc id="corner-radius-desc">Radius from the arc center to its quarter-circle edge. The dashed square corner shows the original boundary.</desc>
+  <defs>
+    <linearGradient id="steel" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#e4eaf0"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+    <marker id="gold" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#a06b12"/></marker>
+    <marker id="navy" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#203b59"/></marker>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif" stroke-width="1.6" stroke-linejoin="round">
+    <rect x="0" y="0" width="320" height="180" rx="0" fill="#fff" stroke="none"/>
+    <rect x="25" y="18" width="270" height="124" rx="6" fill="url(#steel)" stroke="#687b90"/><rect x="54" y="36" width="210" height="88" rx="34" fill="#fff" stroke="#203b59"/><path d="M230 36H264V70 M230 36V70H264" stroke="#687b90" fill="none" stroke-dasharray="4 4"/><path d="M230 36A34 34 0 0 1 264 70" stroke="#a06b12" fill="none" stroke-width="4"/><path d="M230 70L254.042 45.958" stroke="#a06b12" fill="none" marker-end="url(#gold)"/><circle cx="230" cy="70" r="2.7" fill="#a06b12" stroke="#a06b12"/><text x="222" y="63" text-anchor="middle" font-size="17" font-weight="600" fill="#203b59">R</text><text x="160" y="164" text-anchor="middle" font-size="15" font-weight="600" fill="#203b59">Radius to the corner arc</text>
+  </g>
+</svg>
