@@ -61,7 +61,7 @@ def _calculate(shape, thickness, length=None, width=None, diameter=None, radius=
 
 K = 4 - math.pi
 GRAIN_MM = {"T4": 0.038, "T5": 0.025}
-PROCESS_REVIEW_BELOW_MM = 0.200  # assumption: confirm with Journey process engineering
+PROCESS_REVIEW_BELOW_MM = 0.200  # PROVISIONAL: pending Journey's confirmation, not an established supplier cutoff
 
 
 def paste_coating(min_dim_mm):

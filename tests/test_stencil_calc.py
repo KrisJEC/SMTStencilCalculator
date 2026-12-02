@@ -84,3 +84,10 @@ class Recommend(unittest.TestCase):
         typed = float(f"{r['radius']:.10g}")
         self.assertTrue(calculate("rect", 0.1076, length=0.35, width=0.22, radius=typed)["area_ratio_ok"])
         self.assertGreaterEqual(r["radius"], 0.0502283)
+
+    def test_process_review_state_still_recommends(self):
+        from stencil_calc import recommend_radius
+        r = recommend_radius(0.5, 0.19, 0.07)
+        self.assertEqual(r["status"], "ok")
+        self.assertTrue(r["policy"]["process_review"])
+        self.assertEqual(r["policy"]["paste"], "T5")
