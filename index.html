@@ -49,8 +49,9 @@ button.apply:focus{outline:3px solid var(--blue)}
 .shp figure{margin:0}.shp svg{display:block;width:100%;height:auto}
 .shp figcaption{text-align:center;font-size:13px;font-weight:bold;color:#203b59;line-height:1.2;margin-top:1px}
 .crop{aspect-ratio:320/110;object-fit:cover;object-position:top}
-.badge{position:absolute;top:8px;right:10px;z-index:1;text-align:right;line-height:1.15;pointer-events:none}
-.badge b{display:block;font-size:24px;color:var(--blue)}
+.badge{--tier:var(--ok);position:absolute;top:8px;right:10px;z-index:1;text-align:right;line-height:1.15;pointer-events:none;border:2px solid var(--tier);border-radius:10px;padding:4px 10px;background:rgba(255,255,255,.9)}
+.badge.t2{--tier:#e08a00}.badge.t4{--tier:var(--bad)}
+.badge b{display:block;font-size:24px;color:var(--tier)}
 .badge span{display:block;font-size:13px;font-weight:bold;color:#203b59}
 .ill{display:block;width:min(100%,180px);height:auto;margin:6px auto 0;font-weight:normal}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-bottom:12px}
@@ -176,6 +177,7 @@ function renderRec(msg,circle,tU,lU,wU,dU,u){
   if(!(t>0)||!(minMm>0)||!Number.isFinite(minMm)) return;
   const pc=Recommend.pasteCoating(minMm);
   $("bsym").textContent=pc.paste==="T5"?"$$$$":(pc.nanoRequired?"$$":"$");
+  $("badge").className="badge "+(pc.paste==="T5"?"t4":(pc.nanoRequired?"t2":"t1"));
   $("btxt").textContent=pc.paste+(pc.nanoRequired?" with nanocoating":", no nanocoating");
   $("badge").hidden=false;
   let h="<p><b>"+(pc.paste==="T5"?"Type 5 paste (special order)":"Standard Type 4 paste")+"</b><small>for the smallest opening dimension "+dispMm(minMm)+" mm.</small></p>";
