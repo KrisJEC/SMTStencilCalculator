@@ -69,6 +69,24 @@ Circularity = 4&pi; &times; area / perimeter&sup2;. Corner radius rounds the cor
 <footer>Provided by <a href="https://www.JourneyElectronics.com">Journey Electronics Corp.</a> &middot; Guideline values only; verify with your stencil supplier.</footer>
 <script>
 const $=id=>document.getElementById(id);
+const MM_PER_MIL=0.0254, TOL=1e-9, FIELDS=["t","l","w","r","d"];
+const mm={}; // canonical values in mm, kept so unit switching round-trips exactly
+let unit=$("unit").value;
+const factor=u=>u==="mil"?MM_PER_MIL:1;
+function fmt(v){return String(Number(v.toPrecision(12)));}
+function onField(id){
+  const v=parseFloat($(id).value);
+  if(isFinite(v)) mm[id]=v*factor(unit); else delete mm[id];
+}
+function onUnit(){
+  const nu=$("unit").value;
+  FIELDS.forEach(id=>{
+    if(!(id in mm)) return; // blanks and invalid entries stay as typed
+    $(id).value=fmt(mm[id]/factor(nu));
+  });
+  unit=nu;
+}
+function near(v,cut){return Math.abs(v-cut)<0.01?v.toFixed(4):v.toFixed(2);}
 function calc(){
   const circle=$("shape").value==="circle", u=$("unit").value;
   document.querySelectorAll(".r").forEach(e=>e.hidden=circle);
@@ -81,18 +99,25 @@ function calc(){
   else if(!(l>0&&w>0)) msg="Enter a length and width greater than 0.";
   else if(r<0||r>Math.min(l,w)/2+1e-12) msg="Corner radius must be between 0 and half of the smaller side ("+Math.min(l,w)/2+" "+u+").";
   else {area=l*w-(4-Math.PI)*r*r;per=2*(l+w)-(8-2*Math.PI)*r;small=Math.min(l,w);}
+  let ar,as,cf;
+  if(!msg){
+    ar=area/(per*t);as=small/t;cf=4*Math.PI*area/(per*per);
+    if(![t,area,per,small,ar,as,cf].every(Number.isFinite)||area<=0) msg="These numbers are too large or too small to calculate. Please check your entries.";
+  }
   $("err").textContent=msg;
   const ids=["ar","as","cf","ac"];
-  if(msg){ids.forEach(i=>$(i).textContent="-");["arn","asn","acu"].forEach(i=>$(i).textContent="");return;}
-  const ar=area/(per*t),as=small/t,cf=4*Math.PI*area/(per*per);
-  $("ar").textContent=ar.toFixed(2);
-  $("arn").textContent=ar>=0.66?"OK (0.66 or more)":"Too low (below 0.66)";$("arn").className=ar>=0.66?"ok":"bad";
-  $("as").textContent=as.toFixed(2);
-  $("asn").textContent=as>=1.5?"OK (1.5 or more)":"Too low (below 1.5)";$("asn").className=as>=1.5?"ok":"bad";
+  if(msg){ids.forEach(i=>$(i).textContent="-");["arn","asn","acu"].forEach(i=>{$(i).textContent="";$(i).className="";});return;}
+  const arOk=ar>=0.66-TOL, asOk=as>=1.5-TOL;
+  $("ar").textContent=near(ar,0.66);
+  $("arn").textContent=arOk?"OK (0.66 or more)":"Too low (below 0.66)";$("arn").className=arOk?"ok":"bad";
+  $("as").textContent=near(as,1.5);
+  $("asn").textContent=asOk?"OK (1.5 or more)":"Too low (below 1.5)";$("asn").className=asOk?"ok":"bad";
   $("cf").textContent=cf.toFixed(3);
-  $("ac").textContent=area.toPrecision(4);$("acu").textContent=u+"²";
+  $("ac").textContent=area.toPrecision(4);$("acu").textContent=u+"\u00b2";
 }
-document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",calc));
+FIELDS.forEach(id=>{$(id).addEventListener("input",()=>{onField(id);calc();});onField(id);});
+$("unit").addEventListener("change",()=>{onUnit();calc();});
+$("shape").addEventListener("change",calc);
 calc();
 </script>
 </body>

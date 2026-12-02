@@ -32,7 +32,7 @@ def shape_metrics(shape, length=None, width=None, diameter=None, radius=0.0):
     return area, perim
 
 
-def calculate(shape, thickness, length=None, width=None, diameter=None, radius=0.0):
+def _calculate(shape, thickness, length=None, width=None, diameter=None, radius=0.0):
     t = _pos("thickness", thickness)
     area, perim = shape_metrics(shape, length, width, diameter, radius)
     wall_area = perim * t
@@ -50,8 +50,12 @@ def calculate(shape, thickness, length=None, width=None, diameter=None, radius=0
         res["aspect_ratio"] = min(length, width) / t  # IPC-7525: smallest opening / thickness
         res["corner_radius"] = float(radius or 0.0)
         res["rounded_area_loss"] = (4 - math.pi) * res["corner_radius"] ** 2
-    res["area_ratio_ok"] = res["area_ratio"] >= 0.66  # IPC-7525 guideline
-    res["aspect_ratio_ok"] = res["aspect_ratio"] >= 1.5
+    for k in ("aperture_area", "aperture_perimeter", "area_ratio", "circularity_factor", "aspect_ratio"):
+        if not math.isfinite(res[k]):
+            raise ValueError("values too large or too small to calculate")
+    tol = 1e-9  # avoid false failures from floating-point error at the cutoffs
+    res["area_ratio_ok"] = res["area_ratio"] >= 0.66 - tol  # IPC-7525 guideline
+    res["aspect_ratio_ok"] = res["aspect_ratio"] >= 1.5 - tol
     return res
 
 
@@ -83,12 +87,19 @@ def main(argv=None):
         print(f"{yel}{'-' * 58}{rst}")
         print(f"Aperture area       : {res['aperture_area']:.5f}")
         print(f"Aperture perimeter  : {res['aperture_perimeter']:.5f}")
-        print(f"Area ratio          : {res['area_ratio']:.3f}  ({'OK' if res['area_ratio_ok'] else 'BELOW 0.66'})")
+        print(f"Area ratio          : {res['area_ratio']:.4f}  ({'OK' if res['area_ratio_ok'] else 'BELOW 0.66'})")
         print(f"Aspect ratio        : {res['aspect_ratio']:.3f}  ({'OK' if res['aspect_ratio_ok'] else 'BELOW 1.5'})")
         print(f"Circularity factor  : {res['circularity_factor']:.4f}")
         if a.shape == "rect":
             print(f"Corner radius       : {res['corner_radius']}  (area removed {res['rounded_area_loss']:.5f})")
     return 0
+
+
+def calculate(*args, **kwargs):
+    try:
+        return _calculate(*args, **kwargs)
+    except (OverflowError, ZeroDivisionError):
+        raise ValueError("values too large or too small to calculate")
 
 
 if __name__ == "__main__":
