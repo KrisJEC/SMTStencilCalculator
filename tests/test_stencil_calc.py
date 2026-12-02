@@ -36,6 +36,16 @@ class T(unittest.TestCase):
         with self.assertRaises(ValueError):
             calculate("rect", 0.1, length=1, width=1, radius=0.6)
 
+    def test_threshold_tolerance(self):
+        # T=0.094: D=0.24816 -> area ratio 0.66 exactly; D=0.141 -> aspect ratio 1.5 exactly
+        self.assertTrue(calculate("circle", 0.094, diameter=0.24816)["area_ratio_ok"])
+        self.assertTrue(calculate("circle", 0.094, diameter=0.141)["aspect_ratio_ok"])
+        self.assertFalse(calculate("circle", 0.094, diameter=0.2481)["area_ratio_ok"])
+
+    def test_non_finite(self):
+        with self.assertRaises(ValueError):
+            calculate("rect", 1e-200, length=1e200, width=1e200)
+
     def test_cli(self):
         self.assertEqual(main(["--shape", "rect", "-t", "0.12", "-l", "0.5", "-w", "0.3", "-r", "0.05"]), 0)
         self.assertEqual(main(["--shape", "rect", "-t", "-1", "-l", "1", "-w", "1"]), 2)
