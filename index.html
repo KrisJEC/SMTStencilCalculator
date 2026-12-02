@@ -47,6 +47,9 @@ button.apply:focus{outline:3px solid var(--blue)}
 .shp figure{margin:0}.shp svg{display:block;width:100%;height:auto}
 .shp figcaption{text-align:center;font-size:13px;font-weight:bold;color:#203b59;line-height:1.2;margin-top:1px}
 .crop{aspect-ratio:320/110;object-fit:cover;object-position:top}
+.badge{position:absolute;top:8px;right:10px;z-index:1;text-align:right;line-height:1.15;pointer-events:none}
+.badge b{display:block;font-size:24px;color:var(--blue)}
+.badge span{display:block;font-size:13px;font-weight:bold;color:#203b59}
 .ill{display:block;width:min(100%,180px);height:auto;margin:6px auto 0;font-weight:normal}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-bottom:12px}
 .left{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -84,7 +87,7 @@ button.apply:focus{outline:3px solid var(--blue)}
 </div>
 <div class="card view3d">
 <h2>3D view</h2>
-<div class="view"><canvas id="cv" role="img" aria-label="3D drawing of the stencil aperture with dimensions. Drag to rotate."></canvas></div>
+<div class="view"><div id="badge" class="badge" hidden aria-live="polite"><b id="bsym"></b><span id="btxt"></span></div><canvas id="cv" role="img" aria-label="3D drawing of the stencil aperture with dimensions. Drag to rotate."></canvas></div>
 <p class="note">Drawn to scale from your entries. Drag to rotate. L = length, W = width, D = diameter, R = corner radius, T = stencil thickness.</p>
 </div>
 </div>
@@ -161,13 +164,16 @@ let curRec=null;
 const dispLen=v=>{const x=v/factor($("unit").value);return fmt(Number(x.toPrecision(3)))+" "+$("unit").value;};
 const dispMm=Recommend.fmtMm;
 function renderRec(msg,circle,tU,lU,wU,dU,u){
-  curRec=null;$("pc").hidden=true;$("rec").hidden=true;$("apply").hidden=true;
+  curRec=null;$("badge").hidden=true;$("pc").hidden=true;$("rec").hidden=true;$("apply").hidden=true;
   const f=factor(u);
   // canonical mm for all decisions
   const t=mm.t,L=mm.l,W=mm.w,D=mm.d;
   const minMm=circle?D:(L!==undefined&&W!==undefined?Math.min(L,W):NaN);
   if(!(t>0)||!(minMm>0)||!Number.isFinite(minMm)) return;
   const pc=Recommend.pasteCoating(minMm);
+  $("bsym").textContent=pc.paste==="T5"?"$$$$":(pc.nanoRequired?"$$":"$");
+  $("btxt").textContent=pc.paste+(pc.nanoRequired?" with nanocoating":", no nanocoating");
+  $("badge").hidden=false;
   let h="<p><b>"+(pc.paste==="T5"?"Type 5 paste (special order)":"Standard Type 4 paste")+"</b><small>for the smallest opening dimension "+dispMm(minMm)+" mm.</small></p>";
   h+=pc.nanoRequired?"<p><b>Nanocoating required</b><small>(smallest dimension under 0.300 mm).</small></p>":"<p><b>Nanocoating not required by this rule</b><small>(smallest dimension 0.300 mm or more).</small></p>";
   if(pc.specialOrder) h+="<p class='note'>Special-order T5: lead time, minimum order quantity and order multiples apply and are confirmed at quote.</p>";
