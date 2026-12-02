@@ -29,6 +29,14 @@ input:focus,select:focus{outline:3px solid var(--yellow)}
 .note{font-size:13px;color:#444}
 footer{text-align:center;font-size:13px;padding:16px;color:#444}
 a{color:var(--blue)}
+.drop{border:2px dashed var(--blue);border-radius:8px;padding:12px;background:#fafaff}
+.verdict{border:3px solid var(--ink);border-radius:8px;padding:12px;margin:12px 0;font-size:18px}
+.verdict.good{border-color:var(--ok)}.verdict.warn{border-color:#e08a00}.verdict.special{border-color:var(--bad)}
+.verdict b{display:block;font-size:22px}
+table.pads{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+table.pads th,table.pads td{border:1px solid #999;padding:4px 6px;text-align:left}
+table.pads th{background:#eef}
+details{margin-top:8px}
 [hidden]{display:none!important}
 .ill{display:block;width:min(100%,180px);height:auto;margin:6px auto 0;font-weight:normal}
 </style>
@@ -65,6 +73,19 @@ a{color:var(--blue)}
 <p class="note">Area ratio = opening area / aperture wall area (IPC-7525, want 0.66 or more).
 Aspect ratio = smallest opening dimension / thickness (want 1.5 or more).
 Circularity = 4&pi; &times; area / perimeter&sup2;. Corner radius rounds the corners of a rectangle.</p>
+</div>
+<div class="card" id="gcard">
+<h2>3. Or read a paste-layer Gerber file</h2>
+<div class="drop"><label for="gfile">Choose your solder paste Gerber (.gbr, .gtp, .gbp, .art ...)<small>The file is read in your browser only. Nothing is uploaded.</small><input id="gfile" type="file" accept=".gbr,.gtp,.gbp,.ger,.art,.pho,.gerber,.txt,*/*"></label></div>
+<div id="gerr" class="err"></div>
+<div id="gout" hidden>
+<div id="gverdict" class="verdict"></div>
+<p id="gsum" class="note"></p>
+<table class="pads" id="gtab"></table>
+<details><summary>All pad sizes found</summary><table class="pads" id="gall"></table></details>
+<ul id="gwarn" class="note"></ul>
+</div>
+<p class="note">Finds each aperture that is actually flashed (D03) or drawn as a region, takes its smallest dimension (rotated macro shapes are measured across their narrowest width) and applies Journey policy: smallest 0.300 mm or more = standard Type 4, no nanocoating; 0.250 to under 0.300 mm = Type 4 with nanocoating; under 0.250 mm = special-order Type 5 with nanocoating. Sizes are the pad sizes in the file (1:1); any stencil reduction is not applied. Fiducials, if present in the file, are listed too.</p>
 </div>
 </main>
 <footer>Provided by <a href="https://www.JourneyElectronics.com">Journey Electronics Corp.</a> &middot; Guideline values only; verify with your stencil supplier.</footer>
@@ -126,6 +147,234 @@ FIELDS.forEach(id=>{$(id).addEventListener("input",()=>{onField(id);calc();});on
 $("unit").addEventListener("change",()=>{onUnit();calc();});
 $("shape").addEventListener("change",calc);
 calc();
+</script>
+<script>
+/* ---- Gerber paste-layer reader (all parsing happens in the browser) ---- */
+const GERBER=(function(){
+const MM_PER_IN=25.4;
+// min caliper width of a point set (convex hull + rotating calipers)
+function minWidth(pts){
+  if(pts.length<3) return 0;
+  const p=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(const q of p.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  const h=lo.slice(0,-1).concat(up.slice(0,-1));
+  if(h.length<3) return 0;
+  let best=Infinity;
+  for(let i=0;i<h.length;i++){
+    const a=h[i],b=h[(i+1)%h.length],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+    if(!len) continue;
+    let mx=0;
+    for(const q of h) mx=Math.max(mx,Math.abs((q[0]-a[0])*dy-(q[1]-a[1])*dx)/len);
+    best=Math.min(best,mx);
+  }
+  return best;
+}
+// tiny arithmetic evaluator for macro expressions: + - x / ( ) and $n
+function evalExpr(s,vars){
+  s=s.replace(/\s+/g,"").replace(/\$(\d+)/g,(m,n)=>"("+(vars[n]===undefined?0:vars[n])+")").replace(/x/gi,"*");
+  if(!/^[0-9eE+\-*/().]*$/.test(s)) return NaN;
+  let i=0;
+  function num(){
+    if(s[i]==="("){i++;const v=add();i++;return v;}
+    if(s[i]==="-"){i++;return -num();}
+    if(s[i]==="+"){i++;return num();}
+    const m=/^[0-9.]+(?:[eE][+-]?[0-9]+)?/.exec(s.slice(i));
+    if(!m) return NaN; i+=m[0].length; return parseFloat(m[0]);
+  }
+  function mul(){let v=num();while(s[i]==="*"||s[i]==="/"){const o=s[i++],r=num();v=o==="*"?v*r:v/r;}return v;}
+  function add(){let v=mul();while(s[i]==="+"||s[i]==="-"){const o=s[i++],r=mul();v=o==="+"?v+r:v-r;}return v;}
+  const v=add(); return i===s.length?v:NaN;
+}
+function polyPts(n,cx,cy,d,rot){
+  const a=[]; for(let k=0;k<n;k++){const t=(rot||0)*Math.PI/180+2*Math.PI*k/n;a.push([cx+d/2*Math.cos(t),cy+d/2*Math.sin(t)]);}
+  return a;
+}
+// smallest feature width of one macro primitive (null = does not add copper)
+function primWidth(code,v){
+  if(code===1) return v[0]===0?null:v[1];
+  if(code===2||code===20) return v[0]===0?null:v[1];
+  if(code===21) return v[0]===0?null:Math.min(v[1],v[2]);
+  if(code===22) return v[0]===0?null:Math.min(v[1],v[2]);
+  if(code===4){
+    if(v[0]===0) return null;
+    const n=v[1],pts=[]; for(let k=0;k<=n;k++) pts.push([v[2+2*k],v[3+2*k]]);
+    return minWidth(pts);
+  }
+  if(code===5){ if(v[0]===0) return null; return minWidth(polyPts(v[1],v[2],v[3],v[4],v[5])); }
+  if(code===7) return v[3]-v[2]>0?(v[3]-v[2])/2*1:null; // thermal: ring thickness
+  return undefined; // unsupported
+}
+function parse(text,file){
+  const out={unit:null,format:null,macros:{},aper:{},flashes:{},warnings:[],regions:[],function:null};
+  let fs={xi:2,xd:6,yi:2,yd:6,zero:"L"};
+  const body=text.replace(/\r/g,"");
+  // split into extended (%...%) and plain blocks, in order
+  const tok=[]; const re=/%([^%]*)%|([^%*]*)\*/g; let m;
+  while((m=re.exec(body))){
+    if(m[1]!==undefined){
+      m[1].split("*").map(x=>x.replace(/\s+/g,"")).filter(Boolean).forEach(x=>tok.push({ext:true,s:x}));
+    } else tok.push({ext:false,s:m[2].replace(/\s+/g,"")});
+  }
+  // multi-block macro bodies (%AM name*prim*prim*%) are one %..% chunk; re-read them
+  const macroRe=/%AM([^*%]+)\*([^%]*)%/g;
+  while((m=macroRe.exec(body))){
+    // drop comment primitives (code 0) and blanks
+    out.macros[m[1]]=m[2].split("*").map(x=>x.replace(/\s+/g,"")).filter(x=>x&&!/^0(?![.\d])/.test(x));
+  }
+  const ff=/TF\.FileFunction,([^*%]*)/.exec(body); if(ff) out.function=ff[1].trim();
+  let cur=null,curLoc=[0,0],inRegion=false,regionPts=[],unitScale=null;
+  const sc=()=>unitScale; // to mm
+  const num=(s,i,d,zero)=>{
+    const neg=s[0]==="-"; let t=s.replace(/^[+-]/,""); const n=i+d;
+    if(zero==="T") t=t.padEnd(n,"0"); else t=t.padStart(n,"0");
+    return (neg?-1:1)*parseInt(t,10)/Math.pow(10,d);
+  };
+  for(const t of tok){
+    const s=t.s;
+    if(t.ext){
+      if(s.startsWith("MOIN")){out.unit="in";unitScale=MM_PER_IN;}
+      else if(s.startsWith("MOMM")){out.unit="mm";unitScale=1;}
+      else if(s.startsWith("FS")){
+        const f=/FS([LT])?[AI]?X(\d)(\d)Y(\d)(\d)/.exec(s);
+        if(f){fs={zero:f[1]||"L",xi:+f[2],xd:+f[3],yi:+f[4],yd:+f[5]};out.format=s;}
+      }
+      else if(s.startsWith("AM")) {/* handled above */}
+      else if(s.startsWith("ADD")){
+        const a=/^ADD(\d+)([A-Za-z_.$][\w.$]*?)(?:,(.*))?$/.exec(s);
+        if(!a) continue;
+        out.aper[a[1]]={name:a[2],params:a[3]?a[3].split("X").map(x=>x.trim()):[],count:0,raw:s};
+      }
+      else if(/^(LS)/.test(s)&&Math.abs(parseFloat(s.slice(2))-1)>1e-9) out.warnings.push("Aperture scale (LS) is used; sizes may be off.");
+      continue;
+    }
+    if(/^G04/.test(s)) continue;
+    if(s==="G36"){inRegion=true;regionPts=[];continue;}
+    if(s==="G37"){
+      inRegion=false;
+      if(regionPts.length>=3&&unitScale){out.regions.push({pts:regionPts.slice(),w:minWidth(regionPts)*unitScale,at:regionPts[0].slice()});}
+      regionPts=[];continue;
+    }
+    if(/^G7[01]/.test(s)&&!out.unit){out.unit=s.startsWith("G70")?"in":"mm";unitScale=out.unit==="in"?MM_PER_IN:1;}
+    const d=/^D(\d+)\*?$/.exec(s);
+    const c=/^(?:G0?[123])?(?:X([+-]?\d+))?(?:Y([+-]?\d+))?(?:I[+-]?\d+)?(?:J[+-]?\d+)?(?:D0?([123]))?$/.exec(s);
+    if(d&&+d[1]>=10){cur=d[1];continue;}
+    if(c&&(c[1]||c[2]||c[3])){
+      if(c[1]) curLoc[0]=num(c[1],fs.xi,fs.xd,fs.zero);
+      if(c[2]) curLoc[1]=num(c[2],fs.yi,fs.yd,fs.zero);
+      const op=c[3];
+      if(inRegion){ if(op!=="3") regionPts.push(curLoc.slice()); }
+      else if(op==="3"){
+        if(cur===null) continue;
+        (out.flashes[cur]=out.flashes[cur]||[]).push(curLoc.slice());
+      }
+      continue;
+    }
+  }
+  // resolve each aperture to a smallest dimension (mm)
+  const apList=[];
+  for(const id of Object.keys(out.flashes)){
+    const ap=out.aper[id]; const pts=out.flashes[id];
+    if(!ap){out.warnings.push("Flash uses undefined aperture D"+id+".");continue;}
+    const r=apWidth(ap,out);
+    apList.push({id,desc:r.desc,wMm:r.w===null?null:r.w*unitScale,count:pts.length,at:pts[0],kind:ap.name.length===1?ap.name:"macro "+ap.name});
+  }
+  out.pads=apList;
+  out.unitScale=unitScale;
+  return out;
+}
+function apWidth(ap,out){
+  const n=ap.name,p=ap.params.map(x=>parseFloat(x));
+  const f=v=>Number(v.toFixed(4));
+  if(n==="C") return {w:p[0],desc:"circle "+f(p[0])};
+  if(n==="R") return {w:Math.min(p[0],p[1]),desc:"rect "+f(p[0])+" x "+f(p[1])};
+  if(n==="O") return {w:Math.min(p[0],p[1]),desc:"obround "+f(p[0])+" x "+f(p[1])};
+  if(n==="P") return {w:minWidth(polyPts(p[1],0,0,p[0],p[2]||0)),desc:"polygon "+p[1]+" sides, dia "+f(p[0])};
+  const mac=out.macros[n];
+  if(!mac){out.warnings.push("Undefined macro "+n+".");return {w:null,desc:"macro "+n+" (undefined)"};}
+  const vars={}; p.forEach((v,i)=>{vars[i+1]=v;});
+  let best=Infinity,unsupported=false;
+  for(const prim of mac){
+    if(/^\$\d+=/.test(prim)){const a=/^\$(\d+)=(.*)$/.exec(prim);vars[a[1]]=evalExpr(a[2],vars);continue;}
+    const parts=prim.split(","); const code=parseInt(parts[0],10);
+    if(!isFinite(code)) continue;
+    const v=parts.slice(1).map(x=>evalExpr(x,vars));
+    const w=primWidth(code,v);
+    if(w===undefined){unsupported=true;continue;}
+    if(w!==null&&isFinite(w)) best=Math.min(best,w);
+  }
+  if(unsupported) out.warnings.push("Macro "+n+" has a primitive type this reader does not size; it was skipped.");
+  return {w:isFinite(best)?best:null,desc:"macro "+n+" (shape outline)"};
+}
+// Journey policy, in mm
+const T4_PLAIN=0.300,T4_NANO=0.250;
+function classify(minMm){
+  if(minMm>=T4_PLAIN-1e-9) return {type:"Type 4",nano:false,special:false};
+  if(minMm>=T4_NANO-1e-9) return {type:"Type 4",nano:true,special:false};
+  return {type:"Type 5",nano:true,special:true};
+}
+function analyse(text,file){
+  const g=parse(text,file);
+  const rows=g.pads.filter(r=>r.wMm!==null).map(r=>r);
+  g.regions.forEach((r,i)=>rows.push({id:"G36 region "+(i+1),desc:"region (G36/G37)",wMm:r.w,count:1,at:r.at,kind:"region"}));
+  const good=rows.filter(r=>isFinite(r.wMm)&&r.wMm>0).sort((a,b)=>a.wMm-b.wMm);
+  g.rows=good;
+  g.minMm=good.length?Math.round(good[0].wMm*1000)/1000:null; // 1 micron: Gerber rounding must not flip a tier
+  g.result=good.length?classify(g.minMm):null;
+  return g;
+}
+return {parse,analyse,classify,minWidth,evalExpr};
+})();
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const mmf=v=>v.toFixed(3);
+function cell(tr,txt,tag){const c=document.createElement(tag||"td");c.textContent=txt;tr.appendChild(c);}
+function table(el,rows,g,unitScale){
+  el.textContent="";
+  const hr=document.createElement("tr");["Aperture","Shape (file units)","Smallest side (mm)","Smallest side (mil)","Count","First at (mm)"].forEach(x=>cell(hr,x,"th"));el.appendChild(hr);
+  rows.forEach(r=>{const tr=document.createElement("tr");
+    cell(tr,/^\d+$/.test(r.id)?"D"+r.id:r.id);cell(tr,r.desc);cell(tr,mmf(r.wMm));cell(tr,(r.wMm/0.0254).toFixed(1));cell(tr,String(r.count));
+    cell(tr,r.at?(r.at[0]*unitScale).toFixed(2)+", "+(r.at[1]*unitScale).toFixed(2):"");el.appendChild(tr);});
+}
+function show(g,name){
+  $("gerr").textContent="";$("gout").hidden=true;
+  if(g.minMm===null){$("gerr").textContent="No flashed apertures or regions were found. Is this a solder paste layer?";return;}
+  if(!g.unit){$("gerr").textContent="The file does not say whether it is in inches or mm (%MOIN / %MOMM), so sizes cannot be trusted.";return;}
+  const c=g.result,v=$("gverdict");
+  const tier=c.special?"special":(c.nano?"warn":"good");
+  v.className="verdict "+tier;v.textContent="";
+  const b=document.createElement("b");
+  b.textContent=c.type+(c.special?" (special order)":" (standard)")+" - "+(c.nano?"nanocoating needed":"no nanocoating needed");
+  v.appendChild(b);
+  const p=document.createElement("span");
+  p.textContent="Smallest pad: "+mmf(g.minMm)+" mm ("+(g.minMm/0.0254).toFixed(1)+" mil)."+(c.special?" Type 5 powder is a special order with a longer lead time. Please contact Journey to confirm.":"");
+  v.appendChild(p);
+  const worst=g.rows.filter(r=>Math.round(r.wMm*1000)/1000<=g.minMm+0.0005);
+  const drivers=g.rows.filter(r=>r.wMm<0.3-1e-9);
+  const list=drivers.length?drivers:g.rows.slice(0,3);
+  const total=g.rows.reduce((s,r)=>s+r.count,0);
+  $("gsum").textContent=name+": "+total+" pads/regions in "+g.rows.length+" sizes, "+(g.unit==="in"?"inches":"mm")+" units"+(g.function?", layer "+g.function:"")+". Most restrictive: "+worst.map(r=>(/^\d+$/.test(r.id)?"D"+r.id:r.id)).join(", ")+". Pads under 0.300 mm:";
+  if(!drivers.length) $("gsum").textContent=$("gsum").textContent.replace("Pads under 0.300 mm:","No pad is under 0.300 mm; smallest three shown.");
+  table($("gtab"),list,g,g.unitScale);table($("gall"),g.rows,g,g.unitScale);
+  const w=$("gwarn");w.textContent="";
+  const ws=g.warnings.slice();
+  if(g.function&&!/paste/i.test(g.function)) ws.push("This file says it is layer \""+g.function+"\", not paste.");
+  if(!g.function&&!/paste|gtp|gbp|\.pst|\.sol|\.stc/i.test(name)) ws.push("The file does not say it is a paste layer; check it is the right file.");
+  ws.forEach(x=>{const li=document.createElement("li");li.textContent=x;w.appendChild(li);});
+  $("gout").hidden=false;
+}
+$("gfile").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onerror=()=>{$("gout").hidden=true;$("gerr").textContent="Could not read that file.";};
+  rd.onload=()=>{try{show(GERBER.analyse(String(rd.result),f.name),f.name);}catch(x){$("gout").hidden=true;$("gerr").textContent="Could not understand that file as a Gerber.";}};
+  rd.readAsText(f);
+});
+})();
 </script>
 </body>
 </html>
