@@ -44,6 +44,11 @@ table.pads{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
 table.pads th,table.pads td{border:1px solid #999;padding:4px 6px;text-align:left}
 table.pads th{background:#eef}
 details{margin-top:8px}
+.jumpbar{max-width:720px;margin:0 auto;padding:8px 16px 0;text-align:right}
+a.jump{display:inline-block;background:var(--blue);color:#fff;font-weight:bold;font-size:14px;line-height:1.3;text-align:center;text-decoration:none;padding:8px 14px;border-radius:8px}
+a.jump:focus{outline:3px solid var(--yellow)}
+html{scroll-behavior:smooth}
+#gcard{scroll-margin-top:12px}
 [hidden]{display:none!important}
 .rec{border:2px solid var(--blue);background:#f4f6ff}
 .rec h3{margin:0 0 6px;font-size:16px;color:var(--blue)}
@@ -76,6 +81,7 @@ button.apply:focus{outline:3px solid var(--blue)}
 <a href="https://www.JourneyElectronics.com"><img src="logo.png" alt="Journey Electronics Corp."></a>
 <h1>Stencil Aperture Calculator</h1>
 </header>
+<div class="jumpbar"><a class="jump" href="#gcard">Want to test your file?<br>Jump to Section.</a></div>
 <main>
 <div class="top">
 <div class="left">
@@ -117,7 +123,7 @@ Circularity = 4&pi; &times; area / perimeter&sup2;. Corner radius rounds the cor
 <p class="note">Recommendations are paste-layer stencil guidance only. Copper land patterns should follow the component maker's drawing. Circles have no corner radius.</p>
 </div>
 <div class="card" id="gcard">
-<h2>3. Or read a paste-layer Gerber file</h2>
+<h2>Test your paste-layer Gerber file</h2>
 <div class="drop"><label for="gfile">Choose your solder paste Gerber (.gbr, .gtp, .gbp, .art ...)<small>The file is read in your browser only. Nothing is uploaded.</small><input id="gfile" type="file" accept=".gbr,.gtp,.gbp,.ger,.art,.pho,.gerber,.txt,*/*"></label></div>
 <div id="gerr" class="err"></div>
 <div id="gout" hidden>
