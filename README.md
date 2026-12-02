@@ -1,3 +1,5 @@
+<p align="center"><a href="https://www.JourneyElectronics.com"><img src="logo.png" alt="Journey Electronics Corp." width="300"></a></p>
+
 # SMT Stencil Calculator
 
 Small, dependency-free Python script (3.8+) that calculates stencil aperture
@@ -54,3 +56,6 @@ $ python3 stencil_calc.py --shape circle -t 0.125 -d 0.5 --json
 python3 -m unittest discover -s tests
 ```
 These also run automatically on GitHub Actions.
+
+---
+Provided by [Journey Electronics Corp.](https://www.JourneyElectronics.com)
