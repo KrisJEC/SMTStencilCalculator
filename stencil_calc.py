@@ -59,6 +59,92 @@ def _calculate(shape, thickness, length=None, width=None, diameter=None, radius=
     return res
 
 
+K = 4 - math.pi
+GRAIN_MM = {"T4": 0.038, "T5": 0.025}
+PROCESS_REVIEW_BELOW_MM = 0.200  # PROVISIONAL: pending Journey's confirmation, not an established supplier cutoff
+
+
+def paste_coating(min_dim_mm):
+    """Journey paste/coating policy from min(L, W) or D, in mm."""
+    tol = 1e-9
+    t5 = min_dim_mm < 0.250 - tol
+    return {
+        "paste": "T5" if t5 else "T4",
+        "special_order": t5,
+        "nano_required": min_dim_mm < 0.300 - tol,
+        "process_review": min_dim_mm < PROCESS_REVIEW_BELOW_MM - tol,
+    }
+
+
+def _ar(l, w, t, r):
+    return (l * w - K * r * r) / ((2 * (l + w) - 2 * K * r) * t)
+
+
+def peak_radius(l, w):
+    s = l + w
+    return l * w / (s + math.sqrt(max(0.0, s * s - K * l * w)))
+
+
+def _representable(r, l, w, t, rmax):
+    """Smallest typed mm value >= r that still passes the area ratio when re-entered."""
+    for d in range(3, 15):
+        sc = 10 ** (d - 1 - math.floor(math.log10(r)))
+        c = math.ceil(r * sc - 1e-9)
+        if c / sc < r * (1 - 1e-12):
+            c += 1
+        m = float(f"{c / sc:.14g}")
+        if m <= rmax * (1 + 1e-9) and _ar(l, w, t, m) >= 0.66 - 1e-9:
+            return m
+    return r
+
+
+def recommend_radius(length, width, thickness):
+    """Recommend a corner radius (canonical mm) for a rectangular opening.
+
+    Starts at 2x the paste's max grain diameter; if only area ratio fails, finds the
+    smallest larger radius that passes on the increasing branch of the area ratio.
+    Returns a dict with status "ok" or "review".
+    """
+    l, w, t = _pos("length", length), _pos("width", width), _pos("thickness", thickness)
+    tol = 1e-9
+    m = min(l, w)
+    rmax = m / 2
+    pc = paste_coating(m)
+    r0 = 2 * GRAIN_MM[pc["paste"]]
+    out = {"policy": pc, "status": "review", "radius": None, "reason": "",
+           "start_radius": r0, "max_radius": rmax}
+    if not (m / t >= 1.5 - tol):
+        out["reason"] = "aspect"
+        return out
+    if r0 > rmax * (1 + tol):
+        out["reason"] = "nofit"
+        return out
+    r = min(r0, rmax)
+    if _ar(l, w, t, r) >= 0.66 - tol:
+        out["reason"] = "start"
+    else:
+        pk = peak_radius(l, w)
+        hi = min(max(pk, r), rmax)
+        lo = r
+        if pk < r or not _ar(l, w, t, hi) >= 0.66:
+            out["reason"] = "area"
+            out["peak_area_ratio"] = _ar(l, w, t, hi)
+            return out
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            if _ar(l, w, t, mid) >= 0.66:
+                hi = mid
+            else:
+                lo = mid
+        r = hi
+        out["reason"] = "raised"
+    out["exact_radius"] = r
+    r = _representable(r, l, w, t, rmax)
+    out.update(status="ok", radius=r, area=l * w - K * r * r,
+               area_ratio=_ar(l, w, t, r), removed_pct=K * r * r / (l * w) * 100)
+    return out
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="SMT stencil aperture calculator")
     p.add_argument("--shape", choices=["rect", "circle"], required=True)
@@ -67,6 +153,7 @@ def main(argv=None):
     p.add_argument("--width", "-w", type=float)
     p.add_argument("--diameter", "-d", type=float)
     p.add_argument("--radius", "-r", type=float, default=0.0, help="corner radius (rect only)")
+    p.add_argument("--recommend", action="store_true", help="recommend a corner radius (rect only; values must be in mm)")
     p.add_argument("--json", action="store_true", help="output JSON")
     a = p.parse_args(argv)
     try:
@@ -78,6 +165,14 @@ def main(argv=None):
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
+    rec = None
+    if a.recommend and a.shape == "rect":
+        try:
+            rec = recommend_radius(a.length, a.width, a.thickness)
+        except ValueError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
+        res["recommendation"] = rec
     if a.json:
         print(json.dumps(res, indent=2))
     else:
@@ -92,6 +187,14 @@ def main(argv=None):
         print(f"Circularity factor  : {res['circularity_factor']:.4f}")
         if a.shape == "rect":
             print(f"Corner radius       : {res['corner_radius']}  (area removed {res['rounded_area_loss']:.5f})")
+        if rec:
+            pc = rec["policy"]
+            print(f"Paste               : {pc['paste']}{' (special order)' if pc['special_order'] else ''}"
+                  f"{', nanocoating required' if pc['nano_required'] else ''}")
+            if rec["status"] == "ok":
+                print(f"Recommended radius  : {rec['radius']:.5f}  (area removed {rec['removed_pct']:.2f}%)")
+            else:
+                print("Recommended radius  : none - review stencil thickness or aperture size")
     return 0
 
 

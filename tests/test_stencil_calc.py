@@ -53,3 +53,41 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Recommend(unittest.TestCase):
+    def test_policy_cutoffs(self):
+        from stencil_calc import paste_coating
+        p = paste_coating(0.25)
+        self.assertEqual((p["paste"], p["nano_required"], p["special_order"]), ("T4", True, False))
+        p = paste_coating(0.3)
+        self.assertEqual((p["paste"], p["nano_required"]), ("T4", False))
+        p = paste_coating(0.2499999)
+        self.assertEqual((p["paste"], p["nano_required"], p["special_order"]), ("T5", True, True))
+
+    def test_start_radius_and_review(self):
+        from stencil_calc import recommend_radius
+        r = recommend_radius(0.5, 0.3, 0.125)
+        self.assertEqual(r["status"], "ok")
+        self.assertAlmostEqual(r["radius"], 0.076)
+        r = recommend_radius(0.3, 0.3, 0.125)
+        self.assertEqual((r["status"], r["reason"]), ("review", "area"))
+        self.assertEqual(recommend_radius(0.5, 0.3, 0.25)["reason"], "aspect")
+        r = recommend_radius(0.4, 0.2, 0.1)
+        self.assertEqual(r["policy"]["paste"], "T5")
+        self.assertAlmostEqual(r["radius"], 0.05)
+
+    def test_recommended_radius_passes_when_retyped(self):
+        from stencil_calc import recommend_radius, calculate
+        r = recommend_radius(0.35, 0.22, 0.1076)
+        self.assertEqual(r["status"], "ok")
+        typed = float(f"{r['radius']:.10g}")
+        self.assertTrue(calculate("rect", 0.1076, length=0.35, width=0.22, radius=typed)["area_ratio_ok"])
+        self.assertGreaterEqual(r["radius"], 0.0502283)
+
+    def test_process_review_state_still_recommends(self):
+        from stencil_calc import recommend_radius
+        r = recommend_radius(0.5, 0.19, 0.07)
+        self.assertEqual(r["status"], "ok")
+        self.assertTrue(r["policy"]["process_review"])
+        self.assertEqual(r["policy"]["paste"], "T5")

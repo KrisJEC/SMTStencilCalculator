@@ -11,15 +11,22 @@ body{margin:0;font:16px/1.4 Arial,Helvetica,sans-serif;color:var(--ink);backgrou
 header{text-align:center;padding:16px 16px 8px;border-bottom:6px solid var(--yellow)}
 header img{max-width:260px;width:70%}
 h1{margin:8px 0 0;font-size:24px;color:var(--blue)}
-main{max-width:720px;margin:0 auto;padding:16px}
-.card{border:2px solid var(--ink);border-radius:8px;padding:16px;margin-bottom:16px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{border:2px solid var(--ink);border-radius:8px;padding:12px 16px;margin-bottom:12px}
 .card h2{margin:0 0 12px;font-size:18px;color:var(--blue)}
 .row{display:flex;flex-wrap:wrap;gap:12px}
-label{display:block;font-weight:bold;font-size:14px;flex:1 1 140px}
+label{display:block;font-weight:bold;font-size:14px;flex:1 1 100px;min-width:0}
 label small{display:block;font-weight:normal;color:#555}
-input,select{width:100%;font-size:18px;padding:8px;margin-top:4px;border:2px solid var(--ink);border-radius:6px}
+input,select{width:100%;font-size:17px;padding:6px 8px;margin-top:4px;border:2px solid var(--ink);border-radius:6px}
 input:focus,select:focus{outline:3px solid var(--yellow)}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.rc{padding:8px 10px}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rh h3{margin:0;font-size:18px;font-weight:bold}
+.rv{text-align:right;line-height:1.15}
+.rc .rv span{font-size:26px}
+.rc .ill{width:min(100%,150px);margin:4px auto 0}
+#pcb p{margin:6px 0 0}#pcb p small{display:block;font-size:15px;font-weight:normal}
 .box{border:2px solid var(--ink);border-radius:8px;padding:10px;background:#fafaff}
 .box b{display:block;font-size:13px}
 .box span{font-size:28px;font-weight:bold;color:var(--blue)}
@@ -38,7 +45,30 @@ table.pads th,table.pads td{border:1px solid #999;padding:4px 6px;text-align:lef
 table.pads th{background:#eef}
 details{margin-top:8px}
 [hidden]{display:none!important}
+.rec{border:2px solid var(--blue);background:#f4f6ff}
+.rec h3{margin:0 0 6px;font-size:16px;color:var(--blue)}
+.rec p{margin:6px 0}
+.warn{border:2px solid var(--bad);background:#fff0f0;border-radius:6px;padding:6px 8px}
+.rec .warn b{display:inline;color:var(--bad);font-size:inherit}
+button.apply{font-size:16px;font-weight:bold;padding:10px 16px;border:2px solid var(--ink);border-radius:6px;background:var(--yellow);cursor:pointer}
+button.apply:focus{outline:3px solid var(--blue)}
+.cap{display:block;text-align:center;font-size:13px;font-weight:bold;color:#203b59;line-height:1.2;margin-top:2px}
+.shp{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:6px auto 0;max-width:230px}
+.shp figure{margin:0}.shp svg{display:block;width:100%;height:auto}
+.shp figcaption{text-align:center;font-size:13px;font-weight:bold;color:#203b59;line-height:1.2;margin-top:1px}
+.crop{aspect-ratio:320/110;object-fit:cover;object-position:top}
+.badge{position:absolute;top:8px;right:10px;z-index:1;text-align:right;line-height:1.15;pointer-events:none}
+.badge b{display:block;font-size:24px;color:var(--blue)}
+.badge span{display:block;font-size:13px;font-weight:bold;color:#203b59}
 .ill{display:block;width:min(100%,180px);height:auto;margin:6px auto 0;font-weight:normal}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-bottom:12px}
+.left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.left .card,.top>.card{margin-bottom:0}
+.view3d{display:flex;flex-direction:column}
+.view{position:relative;flex:1;min-height:360px}
+@media(max-width:800px){.top{grid-template-columns:1fr}}
+#cv{position:absolute;inset:0;display:block;width:100%;height:100%;border:2px solid var(--ink);border-radius:8px;background:#fafaff;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
 </style>
 </head>
 <body>
@@ -47,32 +77,44 @@ details{margin-top:8px}
 <h1>Stencil Aperture Calculator</h1>
 </header>
 <main>
+<div class="top">
+<div class="left">
 <div class="card">
 <h2>1. Enter your aperture</h2>
 <div class="row">
-<label>Units<select id="unit"><option value="mm">mm</option><option value="mil">mil (thousandths of an inch)</option></select><img class="ill" src="./drawings/units.svg" width="320" height="180" alt="Ruler showing the same length in millimetres, mils, inches and micrometres." loading="lazy"></label>
-<label>Shape<select id="shape"><option value="rect">Rectangle / square</option><option value="circle">Circle</option></select><img class="ill" src="./drawings/shape.svg" width="320" height="180" alt="Examples of rectangle, square, rounded rectangle and circle apertures." loading="lazy"></label>
+<label>Units<select id="unit"><option value="mm">mm</option><option value="mil">mil (thousandths of an inch)</option></select><img class="ill crop" src="./drawings/units.svg" width="320" height="180" alt="Ruler showing the same length in millimetres, mils, inches and micrometres." loading="lazy"><span class="cap">1 in = 1,000 mil<br>= 25.4 mm = 25,400 &micro;m</span></label>
+<label>Shape<select id="shape"><option value="rect">Rectangle / square</option><option value="circle">Circle</option></select><span class="shp" role="group" aria-label="Aperture shape examples"><figure><svg viewBox="0 0 131 50" role="img" aria-label="Rectangle opening"><defs></defs><rect x="1" y="1" width="129" height="48" rx="6" fill="#d7dfe8" stroke="#687b90" stroke-width="1.6"/><rect x="27.5" y="11" width="76" height="30" fill="#fff" stroke="#203b59" stroke-width="1.6"/></svg><figcaption>Rectangle</figcaption></figure><figure><svg viewBox="0 0 131 50" role="img" aria-label="Rounded rect. opening"><defs></defs><rect x="1" y="1" width="129" height="48" rx="6" fill="#d7dfe8" stroke="#687b90" stroke-width="1.6"/><rect x="27.5" y="11" width="76" height="30" rx="12" fill="#fff" stroke="#203b59" stroke-width="1.6"/></svg><figcaption>Rounded rect.</figcaption></figure><figure><svg viewBox="0 0 131 50" role="img" aria-label="Square opening"><defs></defs><rect x="1" y="1" width="129" height="48" rx="6" fill="#d7dfe8" stroke="#687b90" stroke-width="1.6"/><rect x="48" y="8" width="35" height="35" fill="#fff" stroke="#203b59" stroke-width="1.6"/></svg><figcaption>Square</figcaption></figure><figure><svg viewBox="0 0 131 50" role="img" aria-label="Circle opening"><defs></defs><rect x="1" y="1" width="129" height="48" rx="6" fill="#d7dfe8" stroke="#687b90" stroke-width="1.6"/><circle cx="65.5" cy="25" r="17.5" fill="#fff" stroke="#203b59" stroke-width="1.6"/></svg><figcaption>Circle</figcaption></figure></span></label>
 </div>
 <div class="row" style="margin-top:12px">
-<label>Stencil thickness<small>foil thickness</small><input id="t" type="number" step="any" min="0" inputmode="decimal" value="0.125"><img class="ill" src="./drawings/thickness.svg" width="320" height="180" alt="Stencil foil thickness T measured across the foil faces." loading="lazy"></label>
-<label class="r">Length<small>opening</small><input id="l" type="number" step="any" min="0" inputmode="decimal" value="0.5"><img class="ill" src="./drawings/length.svg" width="320" height="180" alt="Length L measured edge to edge along the horizontal side of the opening." loading="lazy"></label>
-<label class="r">Width<small>opening</small><input id="w" type="number" step="any" min="0" inputmode="decimal" value="0.3"><img class="ill" src="./drawings/width.svg" width="320" height="180" alt="Width W measured edge to edge along the vertical side of the opening." loading="lazy"></label>
-<label class="r">Corner radius<small>0 = square corners</small><input id="r" type="number" step="any" min="0" inputmode="decimal" value="0"><img class="ill" src="./drawings/corner-radius.svg" width="320" height="180" alt="Corner radius R from the arc centre to the rounded corner." loading="lazy"></label>
-<label class="c" hidden>Diameter<small>opening</small><input id="d" type="number" step="any" min="0" inputmode="decimal" value="0.5"><img class="ill" src="./drawings/diameter.svg" width="320" height="180" alt="Diameter D measured straight across a circular opening through its centre." loading="lazy"></label>
+<label>Thickness<small>stencil foil</small><input id="t" type="number" step="any" min="0" inputmode="decimal" value="0.125"><img class="ill" src="./drawings/thickness.svg" width="320" height="180" alt="Stencil foil thickness T measured across the foil faces." loading="lazy"><span class="cap">Foil thickness</span></label>
+<label class="r">Length<small>opening</small><input id="l" type="number" step="any" min="0" inputmode="decimal" value="0.5"><img class="ill" src="./drawings/length.svg" width="320" height="180" alt="Length L measured edge to edge along the horizontal side of the opening." loading="lazy"><span class="cap">Overall opening length</span></label>
+<label class="r">Width<small>opening</small><input id="w" type="number" step="any" min="0" inputmode="decimal" value="0.3"><img class="ill" src="./drawings/width.svg" width="320" height="180" alt="Width W measured edge to edge along the vertical side of the opening." loading="lazy"><span class="cap">Overall opening width</span></label>
+<label class="r">Corner radius<small>0 = square corners</small><input id="r" type="number" step="any" min="0" inputmode="decimal" value="0"><img class="ill" src="./drawings/corner-radius.svg" width="320" height="180" alt="Corner radius R from the arc centre to the rounded corner." loading="lazy"><span class="cap">Radius to the corner arc</span></label>
+<label class="c" hidden>Diameter<small>opening</small><input id="d" type="number" step="any" min="0" inputmode="decimal" value="0.5"><img class="ill" src="./drawings/diameter.svg" width="320" height="180" alt="Diameter D measured straight across a circular opening through its centre." loading="lazy"><span class="cap">Diameter through the center</span></label>
+</div>
+</div>
+<div class="box rec" id="rec" hidden><h3>Recommended stencil corner radius</h3><div id="recb"></div><button type="button" class="apply" id="apply" hidden>Apply recommended radius</button></div>
+</div>
+<div class="card view3d">
+<h2>3D view</h2>
+<div class="view"><div id="badge" class="badge" hidden aria-live="polite"><b id="bsym"></b><span id="btxt"></span></div><canvas id="cv" role="img" aria-label="3D drawing of the stencil aperture with dimensions. Drag to rotate."></canvas></div>
+<p class="note">Drawn to scale from your entries. Drag to rotate. L = length, W = width, D = diameter, R = corner radius, T = stencil thickness.</p>
 </div>
 </div>
 <div class="card">
 <h2>2. Results</h2>
 <div id="err" class="err"></div>
 <div class="res" id="res">
-<div class="box"><b>Area ratio</b><span id="ar">-</span><em id="arn"></em><img class="ill" src="./drawings/area-ratio.svg" width="320" height="180" alt="Area ratio: opening area divided by the interior wall area, perimeter times thickness." loading="lazy"></div>
-<div class="box"><b>Aspect ratio</b><span id="as">-</span><em id="asn"></em><img class="ill" src="./drawings/aspect-ratio.svg" width="320" height="180" alt="Aspect ratio: smallest opening dimension divided by stencil thickness." loading="lazy"></div>
-<div class="box"><b>Circularity factor</b><span id="cf">-</span><em>1.00 = perfect circle</em><img class="ill" src="./drawings/circularity.svg" width="320" height="180" alt="Circularity examples: circle 1.000, rounded square 0.933, sharp square 0.785." loading="lazy"></div>
-<div class="box"><b>Opening area</b><span id="ac">-</span><em id="acu"></em><img class="ill" src="./drawings/opening-area.svg" width="320" height="180" alt="Opening area: the full flat area of the aperture opening." loading="lazy"></div>
+<div class="box rc"><div class="rh"><h3>Area ratio</h3><div class="rv"><span id="ar">-</span><em id="arn"></em></div></div><img class="ill" src="./drawings/area-ratio.svg" width="320" height="180" alt="Area ratio: opening area divided by the interior wall area, perimeter times thickness." loading="lazy"></div>
+<div class="box rc"><div class="rh"><h3>Aspect ratio</h3><div class="rv"><span id="as">-</span><em id="asn"></em></div></div><img class="ill" src="./drawings/aspect-ratio.svg" width="320" height="180" alt="Aspect ratio: smallest opening dimension divided by stencil thickness." loading="lazy"></div>
+<div class="box rc"><div class="rh"><h3>Circularity</h3><div class="rv"><span id="cf">-</span><em>1.00 = circle</em></div></div><img class="ill" src="./drawings/circularity.svg" width="320" height="180" alt="Circularity examples: circle 1.000, rounded square 0.933, sharp square 0.785." loading="lazy"></div>
+<div class="box rc"><div class="rh"><h3>Opening area</h3><div class="rv"><span id="ac">-</span><em id="acu"></em></div></div><img class="ill" src="./drawings/opening-area.svg" width="320" height="180" alt="Opening area: the full flat area of the aperture opening." loading="lazy"></div>
 </div>
+<div class="box" id="pc" style="margin-top:10px" hidden><b>Paste &amp; coating (Journey policy)</b><div id="pcb"></div></div>
 <p class="note">Area ratio = opening area / aperture wall area (IPC-7525, want 0.66 or more).
 Aspect ratio = smallest opening dimension / thickness (want 1.5 or more).
 Circularity = 4&pi; &times; area / perimeter&sup2;. Corner radius rounds the corners of a rectangle.</p>
+<p class="note">Recommendations are paste-layer stencil guidance only. Copper land patterns should follow the component maker's drawing. Circles have no corner radius.</p>
 </div>
 <div class="card" id="gcard">
 <h2>3. Or read a paste-layer Gerber file</h2>
@@ -89,6 +131,7 @@ Circularity = 4&pi; &times; area / perimeter&sup2;. Corner radius rounds the cor
 </div>
 </main>
 <footer>Provided by <a href="https://www.JourneyElectronics.com">Journey Electronics Corp.</a> &middot; Guideline values only; verify with your stencil supplier.</footer>
+<script src="recommend.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const MM_PER_MIL=0.0254, TOL=1e-9, FIELDS=["t","l","w","r","d"];
@@ -108,12 +151,7 @@ function onUnit(){
   });
   unit=nu;
 }
-function near(v,cut){
-  if(Math.abs(v-cut)>=0.01) return v.toFixed(2);
-  const s=v.toFixed(4);
-  // never let rounding make a failing value read like the cutoff itself
-  return (s===cut.toFixed(4)&&Math.abs(v-cut)>TOL)?v.toPrecision(6):s;
-}
+const near=Recommend.nearDisplay;
 function val(id){return id in mm?mm[id]/factor($("unit").value):NaN;}
 function calc(){
   const circle=$("shape").value==="circle", u=$("unit").value;
@@ -134,7 +172,8 @@ function calc(){
   }
   $("err").textContent=msg;
   const ids=["ar","as","cf","ac"];
-  if(msg){ids.forEach(i=>$(i).textContent="-");["arn","asn","acu"].forEach(i=>{$(i).textContent="";$(i).className="";});return;}
+  renderRec(msg,circle,t,l,w,d,u);
+  if(msg){geom=null;draw(null);ids.forEach(i=>$(i).textContent="-");["arn","asn","acu"].forEach(i=>{$(i).textContent="";$(i).className="";});return;}
   const arOk=ar>=0.66-TOL, asOk=as>=1.5-TOL;
   $("ar").textContent=near(ar,0.66);
   $("arn").textContent=arOk?"OK (0.66 or more)":"Too low (below 0.66)";$("arn").className=arOk?"ok":"bad";
@@ -142,7 +181,127 @@ function calc(){
   $("asn").textContent=asOk?"OK (1.5 or more)":"Too low (below 1.5)";$("asn").className=asOk?"ok":"bad";
   $("cf").textContent=cf.toFixed(3);
   $("ac").textContent=area.toPrecision(4);$("acu").textContent=u+"\u00b2";
+  geom={circle,u,t,l,w,r,d};draw(geom);
 }
+let curRec=null;
+const dispLen=v=>{const x=v/factor($("unit").value);return fmt(Number(x.toPrecision(3)))+" "+$("unit").value;};
+const dispMm=Recommend.fmtMm;
+function renderRec(msg,circle,tU,lU,wU,dU,u){
+  curRec=null;$("badge").hidden=true;$("pc").hidden=true;$("rec").hidden=true;$("apply").hidden=true;
+  const f=factor(u);
+  // canonical mm for all decisions
+  const t=mm.t,L=mm.l,W=mm.w,D=mm.d;
+  const minMm=circle?D:(L!==undefined&&W!==undefined?Math.min(L,W):NaN);
+  if(!(t>0)||!(minMm>0)||!Number.isFinite(minMm)) return;
+  const pc=Recommend.pasteCoating(minMm);
+  $("bsym").textContent=pc.paste==="T5"?"$$$$":(pc.nanoRequired?"$$":"$");
+  $("btxt").textContent=pc.paste+(pc.nanoRequired?" with nanocoating":", no nanocoating");
+  $("badge").hidden=false;
+  let h="<p><b>"+(pc.paste==="T5"?"Type 5 paste (special order)":"Standard Type 4 paste")+"</b><small>for the smallest opening dimension "+dispMm(minMm)+" mm.</small></p>";
+  h+=pc.nanoRequired?"<p><b>Nanocoating required</b><small>(smallest dimension under 0.300 mm).</small></p>":"<p><b>Nanocoating not required by this rule</b><small>(smallest dimension 0.300 mm or more).</small></p>";
+  if(pc.specialOrder) h+="<p class='note'>Special-order T5: lead time, minimum order quantity and order multiples apply and are confirmed at quote.</p>";
+  if(pc.processReview) h+="<p class='bad'><b>Process review needed.</b> Outside verified paste supplier guidance. T5 is required here but does not guarantee the design is feasible.</p>";
+  $("pcb").innerHTML=h;$("pc").hidden=false;
+  if(circle||msg||L===undefined||W===undefined) return;
+  const rec=Recommend.recommend(L,W,t,f);curRec=rec;
+  let r="";
+  if(rec.status==="ok"){
+    r+="<p><span>"+fmt(rec.display)+" "+u+"</span></p>";
+    if(pc.processReview) r+="<p class='warn'><b>Process review needed.</b> "+Recommend.PROCESS_REVIEW_COPY+"</p>";
+    r+="<p>"+(rec.reason==="start"?"Starting radius of 2 &times; the maximum grain diameter of "+pc.paste+" paste ("+(pc.paste==="T5"?"25":"38")+" &micro;m). It passes the area ratio (0.66) and aspect ratio (1.5) targets. This is a starting heuristic, not a universal minimum."
+      :"The starting radius ("+dispLen(rec.startRadius)+") is too low for the 0.66 area ratio target, so this is the smallest larger radius that passes.")+"</p>";
+    r+="<p>Opening area with this radius: "+Number((rec.area/(f*f)).toPrecision(4))+" "+u+"&sup2;. Area removed versus square corners: "+rec.removedPct.toFixed(2)+"% (also the theoretical paste-volume reduction at the same thickness).</p>";
+    $("apply").hidden=false;
+  } else {
+    r+="<p class='bad'><b>Review stencil thickness or aperture size.</b></p>";
+    r+="<p>"+({aspect:"Aspect ratio is below 1.5, so a corner radius cannot fix it.",
+      nofit:"The starting radius ("+dispLen(rec.startRadius)+") is larger than half the smaller side ("+dispLen(rec.maxRadius)+").",
+      area:"No eligible radius reaches the 0.66 area ratio target (best possible is about "+(rec.peakAreaRatio===undefined?"":near(rec.peakAreaRatio,0.66))+")."}[rec.reason])+"</p>";
+    r+="<p class='note'>The paste and coating flags above still apply.</p>";
+  }
+  $("recb").innerHTML=r;$("rec").hidden=false;
+}
+$("apply").addEventListener("click",()=>{
+  if(!curRec||curRec.status!=="ok") return;
+  // apply exactly what is shown, so typing the same number gives the same result
+  $("r").value=fmt(curRec.display);onField("r");
+  calc();
+});
+
+/* ---- 3D aperture view (plain canvas, no libraries). Display only; formulas above are untouched. ---- */
+const cv=$("cv"),cx=cv.getContext("2d");
+let yaw=-0.6,pitch=0.75,last=null;
+function fv(v){return String(Number(v.toPrecision(4)));}
+function holeOutline(circle,l,w,r,d){
+  const pts=[];
+  if(circle){for(let i=0;i<64;i++){const a=i/64*2*Math.PI;pts.push([d/2*Math.cos(a),d/2*Math.sin(a)]);}return pts;}
+  if(!(r>0)){return [[l/2,w/2],[-l/2,w/2],[-l/2,-w/2],[l/2,-w/2]];}
+  const cs=[[l/2-r,w/2-r,0],[-l/2+r,w/2-r,.5],[-l/2+r,-w/2+r,1],[l/2-r,-w/2+r,1.5]];
+  cs.forEach(c=>{for(let i=0;i<=12;i++){const a=(c[2]+i/12*.5)*Math.PI;pts.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]);}});
+  return pts;
+}
+function draw(g){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+  cx.textAlign="center";
+  if(!g){cx.fillStyle="#555";cx.font="14px Arial";cx.fillText("Enter valid numbers to see the drawing.",W/2,H/2);return;}
+  const circle=g.circle,u=g.u,T=g.t,X=circle?g.d:g.l,Y=circle?g.d:g.w,m=Math.max(X,Y)*0.5;
+  const FX=X+2*m,FY=Y+2*m; // foil piece
+  const hole=holeOutline(circle,g.l,g.w,g.r,g.d),n=hole.length;
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const rot=(x,y)=>[x*cy-y*sy,x*sy+y*cy];
+  const proj=(x,y,z)=>{const [a,b]=rot(x,y);return [a,-(z*cp+b*sp),b*cp-z*sp];};
+  // fit scale: project foil corners
+  let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(c=>[0,T].forEach(z=>{const p=proj(c[0]*FX/2,c[1]*FY/2,z);minx=Math.min(minx,p[0]);maxx=Math.max(maxx,p[0]);miny=Math.min(miny,p[1]);maxy=Math.max(maxy,p[1]);}));
+  const pad=46,sc=Math.min((W-2*pad)/(maxx-minx||1),(H-2*pad)/(maxy-miny||1));
+  const ox=W/2-(minx+maxx)/2*sc,oy=H/2-(miny+maxy)/2*sc;
+  const P=(x,y,z)=>{const p=proj(x,y,z);return [ox+p[0]*sc,oy+p[1]*sc,p[2]];};
+  const path=(pts)=>{cx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)cx.lineTo(pts[i][0],pts[i][1]);cx.closePath();};
+  const outer=z=>[[-FX/2,-FY/2],[FX/2,-FY/2],[FX/2,FY/2],[-FX/2,FY/2]].map(c=>P(c[0],c[1],z));
+  const holeAt=z=>hole.map(c=>P(c[0],c[1],z));
+  const stroke="#000",steel="#c9ccd6",steelDark="#8d92a3",steelLight="#e4e6ee";
+  cx.lineJoin="round";cx.lineWidth=1;cx.strokeStyle=stroke;
+  // bottom face
+  cx.fillStyle=steelDark;cx.beginPath();path(outer(0));path(holeAt(0));cx.fill("evenodd");cx.stroke();
+  // walls: outer sides (facing camera) and hole walls (facing camera)
+  const cam=[0,-cp,sp],faces=[];
+  const oc=outer(0),ot=outer(T),on=[[0,-1],[1,0],[0,1],[-1,0]];
+  for(let i=0;i<4;i++){const j=(i+1)%4,nr=rot(on[i][0],on[i][1]);if(nr[0]*cam[0]+nr[1]*cam[1]>0.0001)faces.push({q:[oc[i],oc[j],ot[j],ot[i]],d:(oc[i][2]+oc[j][2])/2,c:steel});}
+  const hb=holeAt(0),ht=holeAt(T);
+  for(let i=0;i<n;i++){const j=(i+1)%n,dx=hole[j][0]-hole[i][0],dy=hole[j][1]-hole[i][1],nr=rot(-dy,dx),len=Math.hypot(nr[0],nr[1])||1;
+    if((nr[0]*cam[0]+nr[1]*cam[1])/len>0.0001)faces.push({q:[hb[i],hb[j],ht[j],ht[i]],d:(hb[i][2]+hb[j][2])/2,c:"#a9aebd",hole:true});}
+  faces.sort((a,b)=>b.d-a.d);
+  faces.forEach(f=>{cx.fillStyle=f.c;cx.beginPath();path(f.q);cx.fill();if(!f.hole||n<=16){cx.stroke();}});
+  // top face
+  cx.fillStyle=steelLight;cx.beginPath();path(outer(T));path(holeAt(T));cx.fill("evenodd");cx.stroke();
+  cx.beginPath();path(holeAt(T));cx.lineWidth=1.6;cx.stroke();cx.lineWidth=1;
+  // dimension helpers
+  const dimCol="#0000ff";
+  cx.strokeStyle=dimCol;cx.fillStyle=dimCol;cx.font="bold 13px Arial";
+  function dim(a,b,label,off){ // a,b = [x,y,z] world points; off = [dx,dy] screen px offset for label
+    const A=P(a[0],a[1],a[2]),B=P(b[0],b[1],b[2]);
+    cx.lineWidth=1.8;cx.beginPath();cx.moveTo(A[0],A[1]);cx.lineTo(B[0],B[1]);cx.stroke();
+    [A,B].forEach(p=>{const ang=Math.atan2(B[1]-A[1],B[0]-A[0])+Math.PI/2;cx.beginPath();cx.moveTo(p[0]-Math.cos(ang)*5,p[1]-Math.sin(ang)*5);cx.lineTo(p[0]+Math.cos(ang)*5,p[1]+Math.sin(ang)*5);cx.stroke();});
+    const mx=(A[0]+B[0])/2+off[0],my=(A[1]+B[1])/2+off[1],tw=cx.measureText(label).width+8;
+    cx.fillStyle="rgba(255,255,255,.9)";cx.fillRect(mx-tw/2,my-10,tw,18);cx.fillStyle=dimCol;cx.fillText(label,mx,my+4);
+  }
+  if(circle){
+    dim([-g.d/2,0,T],[g.d/2,0,T],"D = "+fv(g.d)+" "+u,[0,0]);
+  }else{
+    dim([-g.l/2,-g.w/2-m*0.45,T],[g.l/2,-g.w/2-m*0.45,T],"L = "+fv(g.l)+" "+u,[0,14]);
+    dim([g.l/2+m*0.45,-g.w/2,T],[g.l/2+m*0.45,g.w/2,T],"W = "+fv(g.w)+" "+u,[26,0]);
+    if(g.r>0){const c=P(g.l/2-g.r*0.3,g.w/2-g.r*0.3,T);cx.fillStyle=dimCol;cx.fillText("R = "+fv(g.r),c[0],c[1]-12);}
+  }
+  dim([FX/2,-FY/2,0],[FX/2,-FY/2,T],"T = "+fv(T)+" "+u,[-10,22]);
+}
+cv.addEventListener("pointerdown",e=>{last=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener("pointermove",e=>{if(!last)return;yaw+=(e.clientX-last[0])*0.01;pitch=Math.min(1.45,Math.max(0.12,pitch+(e.clientY-last[1])*0.01));last=[e.clientX,e.clientY];draw(geom);});
+["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,()=>{last=null;}));
+window.addEventListener("resize",()=>draw(geom));
+if(window.ResizeObserver)new ResizeObserver(()=>draw(geom)).observe(cv);
+let geom=null;
 FIELDS.forEach(id=>{$(id).addEventListener("input",()=>{onField(id);calc();});onField(id);});
 $("unit").addEventListener("change",()=>{onUnit();calc();});
 $("shape").addEventListener("change",calc);
@@ -351,7 +510,7 @@ function show(g,name){
   b.textContent=c.type+(c.special?" (special order)":" (standard)")+" - "+(c.nano?"nanocoating needed":"no nanocoating needed");
   v.appendChild(b);
   const p=document.createElement("span");
-  p.textContent="Smallest pad: "+mmf(g.minMm)+" mm ("+(g.minMm/0.0254).toFixed(1)+" mil)."+(c.special?" Type 5 powder is a special order with a longer lead time. Please contact Journey to confirm.":"");
+  p.textContent="Smallest pad: "+mmf(g.minMm)+" mm ("+(g.minMm/0.0254).toFixed(1)+" mil)."+(c.special?" Special-order T5: lead time, minimum order quantity and order multiples apply and are confirmed at quote.":"");
   v.appendChild(p);
   const worst=g.rows.filter(r=>Math.round(r.wMm*1000)/1000<=g.minMm+0.0005);
   const drivers=g.rows.filter(r=>r.wMm<0.3-1e-9);
