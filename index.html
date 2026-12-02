@@ -39,6 +39,17 @@ input:focus,select:focus{outline:3px solid var(--yellow)}
 footer{text-align:center;font-size:13px;padding:16px;color:#444}
 a{color:var(--blue)}
 .drop{border:2px dashed var(--blue);border-radius:8px;padding:12px;background:#fafaff}
+.grow{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.grow>.drop{flex:2 1 260px}
+.gt{flex:1 1 230px;border:2px solid var(--ink);border-radius:8px;padding:12px;display:flex;gap:10px;align-items:center}
+.gt label.tin{flex:1 1 auto;margin:0}
+.gu{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.gu label{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-weight:normal;white-space:nowrap;margin:0}
+.gu input{width:auto;margin:0;accent-color:var(--blue);transform:scale(1.25)}
+.gp{flex:1 1 230px;border:2px solid var(--ink);border-radius:8px;padding:12px;background:#fafaff}
+.gp b{display:block;font-size:14px}
+.gp span.v{font-size:28px;font-weight:bold;color:var(--blue)}
+.gp small{display:block;font-size:13px;color:#444}
 .verdict{border:3px solid var(--ink);border-radius:8px;padding:12px;margin:12px 0;font-size:18px}
 .verdict.good{border-color:var(--ok)}.verdict.warn{border-color:#e08a00}.verdict.special{border-color:var(--bad)}
 .verdict b{display:block;font-size:22px}
@@ -128,7 +139,13 @@ Circularity = 4&pi; &times; area / perimeter&sup2;. Corner radius rounds the cor
 </div>
 <div class="card" id="gcard">
 <h2>Test your paste-layer Gerber file</h2>
+<div class="grow">
 <div class="drop"><label for="gfile">Choose your solder paste Gerber (.gbr, .gtp, .gbp, .art ...)<small>The file is read in your browser only. Nothing is uploaded.</small><input id="gfile" type="file" accept=".gbr,.gtp,.gbp,.ger,.art,.pho,.gerber,.txt,*/*"></label></div>
+<div class="gt"><label class="tin" for="gt">Stencil thickness<small>foil thickness for the paste estimate</small><input id="gt" type="number" step="any" min="0" inputmode="decimal" value="0.125"></label>
+<fieldset class="gu" aria-label="Stencil thickness units"><label><input type="radio" name="gtu" value="mm" checked>mm</label><label><input type="radio" name="gtu" value="mil">mils</label></fieldset></div>
+<div class="gp" aria-live="polite"><b>Paste per squeegee pass (estimate)</b><span class="v" id="gpv">-</span> <span id="gpu"></span><small id="gpd">Choose a Gerber file and enter a thickness.</small></div>
+</div>
+<p class="note" id="gpnote">Estimate of paste volume per print stroke, not a precise quantity: total paste-opening area from the file &times; stencil thickness &times; paste density. Density assumed: 6.0 g/cm&sup3; (typical SAC305 Type 4 paste). <b>Assumption &ndash; to be confirmed with Journey.</b> Paste left on the stencil, the squeegee roll and wipes is not counted.</p>
 <div id="gerr" class="err"></div>
 <div id="gout" hidden>
 <div id="gverdict" class="verdict"></div>
@@ -380,6 +397,43 @@ function primWidth(code,v){
   if(code===7) return v[3]-v[2]>0?(v[3]-v[2])/2*1:null; // thermal: ring thickness
   return undefined; // unsupported
 }
+// ---- opening areas (file units squared), used for the paste estimate ----
+function polyArea(pts){let s=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];s+=a[0]*b[1]-b[0]*a[1];}return Math.abs(s)/2;}
+// signed area of one macro primitive (exposure 0 subtracts); null = not sized
+function primArea(code,v){
+  const sg=v[0]===0?-1:1;
+  if(code===1) return sg*Math.PI*v[1]*v[1]/4;
+  if(code===2||code===20) return sg*v[1]*Math.hypot(v[4]-v[2],v[5]-v[3]);
+  if(code===21||code===22) return sg*v[1]*v[2];
+  if(code===4){const n=v[1],pts=[]; for(let k=0;k<=n;k++) pts.push([v[2+2*k],v[3+2*k]]); return sg*polyArea(pts);}
+  if(code===5) return sg*v[1]/2*(v[4]/2)*(v[4]/2)*Math.sin(2*Math.PI/v[1]);
+  if(code===7) return Math.PI/4*(v[2]*v[2]-v[3]*v[3])-2*v[4]*(v[2]-v[3]);
+  return null;
+}
+function holeArea(d){return isFinite(d)&&d>0?Math.PI*d*d/4:0;}
+// area of one flash of an aperture, in file units squared (null = cannot be sized)
+function apArea(ap,out){
+  const n=ap.name,p=ap.params.map(x=>parseFloat(x));
+  let a=null;
+  if(n==="C") a=Math.PI*p[0]*p[0]/4-holeArea(p[1]);
+  else if(n==="R") a=p[0]*p[1]-holeArea(p[2]);
+  else if(n==="O") a=p[0]*p[1]-(4-Math.PI)*Math.pow(Math.min(p[0],p[1])/2,2)-holeArea(p[2]);
+  else if(n==="P") a=p[1]/2*(p[0]/2)*(p[0]/2)*Math.sin(2*Math.PI/p[1])-holeArea(p[3]);
+  else {
+    const mac=out.macros[n]; if(!mac) return null;
+    const vars={}; p.forEach((v,i)=>{vars[i+1]=v;});
+    a=0;
+    for(const prim of mac){
+      if(/^\$\d+=/.test(prim)){const m=/^\$(\d+)=(.*)$/.exec(prim);vars[m[1]]=evalExpr(m[2],vars);continue;}
+      const parts=prim.split(","); const code=parseInt(parts[0],10);
+      if(!isFinite(code)) continue;
+      const pa=primArea(code,parts.slice(1).map(x=>evalExpr(x,vars)));
+      if(pa===null){a=null;break;}
+      a+=pa;
+    }
+  }
+  return a!==null&&isFinite(a)&&a>0?a:null;
+}
 function parse(text,file){
   const out={unit:null,format:null,macros:{},aper:{},flashes:{},warnings:[],regions:[],function:null};
   let fs={xi:2,xd:6,yi:2,yd:6,zero:"L"};
@@ -427,7 +481,7 @@ function parse(text,file){
     if(s==="G36"){inRegion=true;regionPts=[];continue;}
     if(s==="G37"){
       inRegion=false;
-      if(regionPts.length>=3&&unitScale){out.regions.push({pts:regionPts.slice(),w:minWidth(regionPts)*unitScale,at:regionPts[0].slice()});}
+      if(regionPts.length>=3&&unitScale){out.regions.push({pts:regionPts.slice(),w:minWidth(regionPts)*unitScale,areaMm2:polyArea(regionPts)*unitScale*unitScale,at:regionPts[0].slice()});}
       regionPts=[];continue;
     }
     if(/^G7[01]/.test(s)&&!out.unit){out.unit=s.startsWith("G70")?"in":"mm";unitScale=out.unit==="in"?MM_PER_IN:1;}
@@ -452,7 +506,8 @@ function parse(text,file){
     const ap=out.aper[id]; const pts=out.flashes[id];
     if(!ap){out.warnings.push("Flash uses undefined aperture D"+id+".");continue;}
     const r=apWidth(ap,out);
-    apList.push({id,desc:r.desc,wMm:r.w===null?null:r.w*unitScale,count:pts.length,at:pts[0],kind:ap.name.length===1?ap.name:"macro "+ap.name});
+    const ar=apArea(ap,out);
+    apList.push({id,desc:r.desc,wMm:r.w===null?null:r.w*unitScale,areaMm2:ar===null?null:ar*unitScale*unitScale,count:pts.length,at:pts[0],kind:ap.name.length===1?ap.name:"macro "+ap.name});
   }
   out.pads=apList;
   out.unitScale=unitScale;
@@ -496,9 +551,20 @@ function analyse(text,file){
   g.rows=good;
   g.minMm=good.length?Math.round(good[0].wMm*1000)/1000:null; // 1 micron: Gerber rounding must not flip a tier
   g.result=good.length?classify(g.minMm):null;
+  // total paste-printed opening area: every flash plus every region
+  let flash=0,reg=0,n=0,skipped=0;
+  g.pads.forEach(r=>{if(r.areaMm2===null){skipped+=r.count;}else{flash+=r.areaMm2*r.count;n+=r.count;}});
+  g.regions.forEach(r=>{if(isFinite(r.areaMm2)){reg+=r.areaMm2;n++;}else skipped++;});
+  g.paste={areaMm2:flash+reg,flashAreaMm2:flash,regionAreaMm2:reg,openings:n,skipped};
   return g;
 }
-return {parse,analyse,classify,minWidth,evalExpr};
+// Paste per print stroke. ASSUMPTION: 6.0 g/cm3 = typical SAC305 Type 4 paste density; confirm with Journey.
+const PASTE_DENSITY_G_CM3=6.0;
+function pasteEstimate(areaMm2,thicknessMm,density){
+  const vol=areaMm2*thicknessMm; // mm3 (1 cm3 = 1000 mm3)
+  return {volMm3:vol,grams:vol/1000*(density===undefined?PASTE_DENSITY_G_CM3:density)};
+}
+return {parse,analyse,classify,minWidth,evalExpr,pasteEstimate,PASTE_DENSITY_G_CM3};
 })();
 </script>
 <script>
@@ -513,7 +579,32 @@ function table(el,rows,g,unitScale){
     cell(tr,/^\d+$/.test(r.id)?"D"+r.id:r.id);cell(tr,r.desc);cell(tr,mmf(r.wMm));cell(tr,(r.wMm/0.0254).toFixed(1));cell(tr,String(r.count));
     cell(tr,r.at?(r.at[0]*unitScale).toFixed(2)+", "+(r.at[1]*unitScale).toFixed(2):"");el.appendChild(tr);});
 }
+// stencil thickness for the paste estimate: same units logic as section 1 (canonical mm, exact round trip)
+let lastG=null,gtMm=NaN;
+const gtUnit=()=>document.querySelector('input[name="gtu"]:checked').value;
+const gtFactor=u=>u==="mil"?MM_PER_MIL:1;
+function pasteOut(){
+  const v=$("gpv"),u=$("gpu"),d=$("gpd");
+  v.textContent="-";u.textContent="";
+  if(!lastG){d.textContent="Choose a Gerber file and enter a thickness.";return;}
+  if(!(gtMm>0)){d.textContent="Enter a stencil thickness greater than 0.";return;}
+  const a=lastG.paste.areaMm2;
+  if(!(a>0)){d.textContent="No paste opening area could be measured in this file.";return;}
+  const e=GERBER.pasteEstimate(a,gtMm);
+  if(!isFinite(e.grams)){d.textContent="Those numbers are too large or too small to calculate.";return;}
+  v.textContent=e.grams.toPrecision(3);u.textContent="g";
+  d.textContent="\u2248 "+e.volMm3.toPrecision(3)+" mm\u00b3 of paste ("+(e.volMm3/1000).toPrecision(3)+" cm\u00b3) = "+a.toPrecision(4)+" mm\u00b2 of openings \u00d7 "+fmt(gtMm)+" mm, at "+GERBER.PASTE_DENSITY_G_CM3.toFixed(1)+" g/cm\u00b3 (assumed)."+(lastG.paste.skipped?" "+lastG.paste.skipped+" opening(s) could not be sized and are left out.":"");
+}
+function onGt(){const x=parseFloat($("gt").value);gtMm=isFinite(x)?x*gtFactor(gtUnit()):NaN;pasteOut();}
+$("gt").addEventListener("input",onGt);
+document.querySelectorAll('input[name="gtu"]').forEach(r=>r.addEventListener("change",()=>{
+  const nu=gtUnit();
+  if(isFinite(gtMm)) $("gt").value=fmt(gtMm/gtFactor(nu)); // blanks and invalid entries stay as typed
+  pasteOut();
+}));
+onGt();
 function show(g,name){
+  lastG=null;pasteOut();
   $("gerr").textContent="";$("gout").hidden=true;
   if(g.minMm===null){$("gerr").textContent="No flashed apertures or regions were found. Is this a solder paste layer?";return;}
   if(!g.unit){$("gerr").textContent="The file does not say whether it is in inches or mm (%MOIN / %MOMM), so sizes cannot be trusted.";return;}
@@ -539,12 +630,13 @@ function show(g,name){
   if(!g.function&&!/paste|gtp|gbp|\.pst|\.sol|\.stc/i.test(name)) ws.push("The file does not say it is a paste layer; check it is the right file.");
   ws.forEach(x=>{const li=document.createElement("li");li.textContent=x;w.appendChild(li);});
   $("gout").hidden=false;
+  lastG=g;pasteOut();
 }
 $("gfile").addEventListener("change",e=>{
   const f=e.target.files[0]; if(!f) return;
   const rd=new FileReader();
-  rd.onerror=()=>{$("gout").hidden=true;$("gerr").textContent="Could not read that file.";};
-  rd.onload=()=>{try{show(GERBER.analyse(String(rd.result),f.name),f.name);}catch(x){$("gout").hidden=true;$("gerr").textContent="Could not understand that file as a Gerber.";}};
+  rd.onerror=()=>{lastG=null;pasteOut();$("gout").hidden=true;$("gerr").textContent="Could not read that file.";};
+  rd.onload=()=>{try{show(GERBER.analyse(String(rd.result),f.name),f.name);}catch(x){lastG=null;pasteOut();$("gout").hidden=true;$("gerr").textContent="Could not understand that file as a Gerber.";}};
   rd.readAsText(f);
 });
 })();
