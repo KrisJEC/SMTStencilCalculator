@@ -43,6 +43,10 @@ a{color:var(--blue)}
 button.apply{font-size:16px;font-weight:bold;padding:10px 16px;border:2px solid var(--ink);border-radius:6px;background:var(--yellow);cursor:pointer}
 button.apply:focus{outline:3px solid var(--blue)}
 .cap{display:block;text-align:center;font-size:13px;font-weight:bold;color:#203b59;line-height:1.2;margin-top:2px}
+.shp{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:6px auto 0;max-width:230px}
+.shp figure{margin:0}.shp svg{display:block;width:100%;height:auto}
+.shp figcaption{text-align:center;font-size:13px;font-weight:bold;color:#203b59;line-height:1.2;margin-top:1px}
+.crop{aspect-ratio:320/110;object-fit:cover;object-position:top}
 .ill{display:block;width:min(100%,180px);height:auto;margin:6px auto 0;font-weight:normal}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-bottom:12px}
 .left{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -65,8 +69,8 @@ button.apply:focus{outline:3px solid var(--blue)}
 <div class="card">
 <h2>1. Enter your aperture</h2>
 <div class="row">
-<label>Units<select id="unit"><option value="mm">mm</option><option value="mil">mil (thousandths of an inch)</option></select><img class="ill" src="./drawings/units.svg" width="320" height="180" alt="Ruler showing the same length in millimetres, mils, inches and micrometres." loading="lazy"></label>
-<label>Shape<select id="shape"><option value="rect">Rectangle / square</option><option value="circle">Circle</option></select><img class="ill" src="./drawings/shape.svg" width="320" height="180" alt="Examples of rectangle, square, rounded rectangle and circle apertures." loading="lazy"></label>
+<label>Units<select id="unit"><option value="mm">mm</option><option value="mil">mil (thousandths of an inch)</option></select><img class="ill crop" src="./drawings/units.svg" width="320" height="180" alt="Ruler showing the same length in millimetres, mils, inches and micrometres." loading="lazy"><span class="cap">1 in = 1,000 mil<br>= 25.4 mm = 25,400 &micro;m</span></label>
+<label>Shape<select id="shape"><option value="rect">Rectangle / square</option><option value="circle">Circle</option></select><span class="shp" role="group" aria-label="Aperture shape examples"><figure><svg viewBox="0 0 131 50" role="img" aria-label="Rectangle opening"><defs></defs><rect x="1" y="1" width="129" height="48" rx="6" fill="#d7dfe8" stroke="#687b90" stroke-width="1.6"/><rect x="27.5" y="11" width="76" height="30" fill="#fff" stroke="#203b59" stroke-width="1.6"/></svg><figcaption>Rectangle</figcaption></figure><figure><svg viewBox="0 0 131 50" role="img" aria-label="Rounded rect. opening"><defs></defs><rect x="1" y="1" width="129" height="48" rx="6" fill="#d7dfe8" stroke="#687b90" stroke-width="1.6"/><rect x="27.5" y="11" width="76" height="30" rx="12" fill="#fff" stroke="#203b59" stroke-width="1.6"/></svg><figcaption>Rounded rect.</figcaption></figure><figure><svg viewBox="0 0 131 50" role="img" aria-label="Square opening"><defs></defs><rect x="1" y="1" width="129" height="48" rx="6" fill="#d7dfe8" stroke="#687b90" stroke-width="1.6"/><rect x="48" y="8" width="35" height="35" fill="#fff" stroke="#203b59" stroke-width="1.6"/></svg><figcaption>Square</figcaption></figure><figure><svg viewBox="0 0 131 50" role="img" aria-label="Circle opening"><defs></defs><rect x="1" y="1" width="129" height="48" rx="6" fill="#d7dfe8" stroke="#687b90" stroke-width="1.6"/><circle cx="65.5" cy="25" r="17.5" fill="#fff" stroke="#203b59" stroke-width="1.6"/></svg><figcaption>Circle</figcaption></figure></span></label>
 </div>
 <div class="row" style="margin-top:12px">
 <label>Thickness<small>stencil foil</small><input id="t" type="number" step="any" min="0" inputmode="decimal" value="0.125"><img class="ill" src="./drawings/thickness.svg" width="320" height="180" alt="Stencil foil thickness T measured across the foil faces." loading="lazy"><span class="cap">Foil thickness</span></label>
