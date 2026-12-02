@@ -76,3 +76,11 @@ class Recommend(unittest.TestCase):
         r = recommend_radius(0.4, 0.2, 0.1)
         self.assertEqual(r["policy"]["paste"], "T5")
         self.assertAlmostEqual(r["radius"], 0.05)
+
+    def test_recommended_radius_passes_when_retyped(self):
+        from stencil_calc import recommend_radius, calculate
+        r = recommend_radius(0.35, 0.22, 0.1076)
+        self.assertEqual(r["status"], "ok")
+        typed = float(f"{r['radius']:.10g}")
+        self.assertTrue(calculate("rect", 0.1076, length=0.35, width=0.22, radius=typed)["area_ratio_ok"])
+        self.assertGreaterEqual(r["radius"], 0.0502283)

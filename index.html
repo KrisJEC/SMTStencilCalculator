@@ -110,12 +110,7 @@ function onUnit(){
   });
   unit=nu;
 }
-function near(v,cut){
-  if(Math.abs(v-cut)>=0.01) return v.toFixed(2);
-  const s=v.toFixed(4);
-  // never let rounding make a failing value read like the cutoff itself
-  return (s===cut.toFixed(4)&&Math.abs(v-cut)>TOL)?v.toPrecision(6):s;
-}
+const near=Recommend.nearDisplay;
 function val(id){return id in mm?mm[id]/factor($("unit").value):NaN;}
 function calc(){
   const circle=$("shape").value==="circle", u=$("unit").value;
@@ -149,7 +144,7 @@ function calc(){
 }
 let curRec=null;
 const dispLen=v=>{const x=v/factor($("unit").value);return fmt(Number(x.toPrecision(3)))+" "+$("unit").value;};
-const dispMm=v=>fmt(Number(v.toPrecision(4)));
+const dispMm=Recommend.fmtMm;
 function renderRec(msg,circle,tU,lU,wU,dU,u){
   curRec=null;$("pc").hidden=true;$("rec").hidden=true;$("apply").hidden=true;
   const f=factor(u);
@@ -158,17 +153,17 @@ function renderRec(msg,circle,tU,lU,wU,dU,u){
   const minMm=circle?D:(L!==undefined&&W!==undefined?Math.min(L,W):NaN);
   if(!(t>0)||!(minMm>0)||!Number.isFinite(minMm)) return;
   const pc=Recommend.pasteCoating(minMm);
-  let h="<p><b>"+(pc.paste==="T5"?"Type 5 paste (special order)":"Standard Type 4 paste")+"</b> for the smallest opening dimension "+dispMm(minMm)+" mm.</p>";
+  let h="<p><b>"+(pc.paste==="T5"?"Type 5 paste (special order)":"Standard Type 4 paste")+"</b> for the smallest opening dimension "+dispMm(minMm)+" mm"+(pc.specialOrder?" (below the 0.250 mm cutoff)":(pc.nanoRequired?" (below the 0.300 mm cutoff)":""))+".</p>";
   if(pc.nanoRequired) h+="<p><b>Nanocoating required</b> (smallest dimension under 0.300 mm).</p>";
   else h+="<p>Nanocoating is not required by this rule (smallest dimension 0.300 mm or more).</p>";
   if(pc.specialOrder) h+="<p class='note'>Special-order T5: lead time, minimum order quantity and order multiples apply and are confirmed at quote.</p>";
   if(pc.processReview) h+="<p class='bad'><b>Process review needed.</b> This is outside verified paste supplier guidance. T5 is required here but does not guarantee the design is feasible.</p>";
   $("pcb").innerHTML=h;$("pc").hidden=false;
   if(circle||msg||L===undefined||W===undefined) return;
-  const rec=Recommend.recommend(L,W,t);curRec=rec;
+  const rec=Recommend.recommend(L,W,t,f);curRec=rec;
   let r="";
   if(rec.status==="ok"){
-    r+="<p><span>"+dispLen(rec.radius)+"</span></p>";
+    r+="<p><span>"+fmt(rec.display)+" "+u+"</span></p>";
     r+="<p>"+(rec.reason==="start"?"Starting radius of 2 &times; the maximum grain diameter of "+pc.paste+" paste ("+(pc.paste==="T5"?"25":"38")+" &micro;m). It passes the area ratio (0.66) and aspect ratio (1.5) targets. This is a starting heuristic, not a universal minimum."
       :"The starting radius ("+dispLen(rec.startRadius)+") is too low for the 0.66 area ratio target, so this is the smallest larger radius that passes.")+"</p>";
     r+="<p>Opening area with this radius: "+Number((rec.area/(f*f)).toPrecision(4))+" "+u+"&sup2;. Area removed versus square corners: "+rec.removedPct.toFixed(2)+"% (also the theoretical paste-volume reduction at the same thickness).</p>";
@@ -177,15 +172,15 @@ function renderRec(msg,circle,tU,lU,wU,dU,u){
     r+="<p class='bad'><b>Review stencil thickness or aperture size.</b></p>";
     r+="<p>"+({aspect:"Aspect ratio is below 1.5, so a corner radius cannot fix it.",
       nofit:"The starting radius ("+dispLen(rec.startRadius)+") is larger than half the smaller side ("+dispLen(rec.maxRadius)+").",
-      area:"No eligible radius reaches the 0.66 area ratio target (best possible is about "+(rec.peakAreaRatio===undefined?"":rec.peakAreaRatio.toFixed(2))+")."}[rec.reason])+"</p>";
+      area:"No eligible radius reaches the 0.66 area ratio target (best possible is about "+(rec.peakAreaRatio===undefined?"":near(rec.peakAreaRatio,0.66))+")."}[rec.reason])+"</p>";
     r+="<p class='note'>The paste and coating flags above still apply.</p>";
   }
   $("recb").innerHTML=r;$("rec").hidden=false;
 }
 $("apply").addEventListener("click",()=>{
   if(!curRec||curRec.status!=="ok") return;
-  mm.r=curRec.radius; // exact value, so the applied radius keeps its passing status
-  $("r").value=fmt(curRec.radius/factor($("unit").value));
+  // apply exactly what is shown, so typing the same number gives the same result
+  $("r").value=fmt(curRec.display);onField("r");
   calc();
 });
 
