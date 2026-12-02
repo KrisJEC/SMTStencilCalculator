@@ -8,8 +8,8 @@
   var AR_TARGET = 0.66, ASPECT_TARGET = 1.5;
   var T4_CUTOFF_MM = 0.300, NANO_CUTOFF_MM = 0.250;
   var GRAIN_MM = { T4: 0.038, T5: 0.025 };
-  // ASSUMPTION (to be confirmed by Journey): below this smallest dimension the
-  // design is treated as outside verified paste supplier guidance.
+  // PROVISIONAL, pending Journey's confirmation: not an established supplier cutoff.
+  // Below this smallest dimension the design is flagged for process review.
   var PROCESS_REVIEW_BELOW_MM = 0.200;
 
   function pasteCoating(minMm) {
@@ -87,7 +87,8 @@
     o.removedPct = K * o.radius * o.radius / (l * w) * 100;
     return o;
   }
-  var api = { recommend: recommend, nearDisplay: nearDisplay, fmtMm: fmtMm, representable: representable, pasteCoating: pasteCoating, peakRadius: peakRadius,
+  var PROCESS_REVIEW_COPY = "This radius passes the geometry checks. Confirm the paste process before fabrication.";
+  var api = { PROCESS_REVIEW_COPY: PROCESS_REVIEW_COPY, recommend: recommend, nearDisplay: nearDisplay, fmtMm: fmtMm, representable: representable, pasteCoating: pasteCoating, peakRadius: peakRadius,
               areaRatio: areaRatio, TOL: TOL, K: K };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Recommend = api;

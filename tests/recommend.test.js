@@ -97,3 +97,16 @@ test("ratio display never reads like the cutoff while failing", () => {
   assert.ok(Number(R.nearDisplay(0.65996, 0.66)) < 0.66);
   assert.equal(R.nearDisplay(0.7, 0.66), "0.70");
 });
+
+test("process-review state: radius still recommended but flagged with copy", () => {
+  const r = R.recommend(0.5, 0.19, 0.07, 1);
+  assert.equal(r.status, "ok");
+  assert.ok(Math.abs(r.display - 0.05) < 1e-9);
+  assert.equal(r.policy.processReview, true);
+  assert.equal(r.policy.paste, "T5");
+  assert.match(R.PROCESS_REVIEW_COPY, /Confirm the paste process before fabrication/);
+  // existing cutoffs unchanged
+  assert.equal(R.pasteCoating(0.25).paste, "T4");
+  assert.equal(R.pasteCoating(0.3).nanoRequired, false);
+  assert.equal(R.pasteCoating(0.2).processReview, false);
+});

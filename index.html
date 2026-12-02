@@ -40,6 +40,8 @@ a{color:var(--blue)}
 .rec{border:2px solid var(--blue);background:#f4f6ff}
 .rec h3{margin:0 0 6px;font-size:16px;color:var(--blue)}
 .rec p{margin:6px 0}
+.warn{border:2px solid var(--bad);background:#fff0f0;border-radius:6px;padding:6px 8px}
+.rec .warn b{display:inline;color:var(--bad);font-size:inherit}
 button.apply{font-size:16px;font-weight:bold;padding:10px 16px;border:2px solid var(--ink);border-radius:6px;background:var(--yellow);cursor:pointer}
 button.apply:focus{outline:3px solid var(--blue)}
 .cap{display:block;text-align:center;font-size:13px;font-weight:bold;color:#203b59;line-height:1.2;margin-top:2px}
@@ -184,6 +186,7 @@ function renderRec(msg,circle,tU,lU,wU,dU,u){
   let r="";
   if(rec.status==="ok"){
     r+="<p><span>"+fmt(rec.display)+" "+u+"</span></p>";
+    if(pc.processReview) r+="<p class='warn'><b>Process review needed.</b> "+Recommend.PROCESS_REVIEW_COPY+"</p>";
     r+="<p>"+(rec.reason==="start"?"Starting radius of 2 &times; the maximum grain diameter of "+pc.paste+" paste ("+(pc.paste==="T5"?"25":"38")+" &micro;m). It passes the area ratio (0.66) and aspect ratio (1.5) targets. This is a starting heuristic, not a universal minimum."
       :"The starting radius ("+dispLen(rec.startRadius)+") is too low for the 0.66 area ratio target, so this is the smallest larger radius that passes.")+"</p>";
     r+="<p>Opening area with this radius: "+Number((rec.area/(f*f)).toPrecision(4))+" "+u+"&sup2;. Area removed versus square corners: "+rec.removedPct.toFixed(2)+"% (also the theoretical paste-volume reduction at the same thickness).</p>";
