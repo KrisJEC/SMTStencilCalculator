@@ -95,18 +95,24 @@ function onUnit(){
   });
   unit=nu;
 }
-function near(v,cut){return Math.abs(v-cut)<0.01?v.toFixed(4):v.toFixed(2);}
+function near(v,cut){
+  if(Math.abs(v-cut)>=0.01) return v.toFixed(2);
+  const s=v.toFixed(4);
+  // never let rounding make a failing value read like the cutoff itself
+  return (s===cut.toFixed(4)&&Math.abs(v-cut)>TOL)?v.toPrecision(6):s;
+}
+function val(id){return id in mm?mm[id]/factor($("unit").value):NaN;}
 function calc(){
   const circle=$("shape").value==="circle", u=$("unit").value;
   document.querySelectorAll(".r").forEach(e=>e.hidden=circle);
   document.querySelectorAll(".c").forEach(e=>e.hidden=!circle);
-  const t=parseFloat($("t").value),l=parseFloat($("l").value),w=parseFloat($("w").value),
-        r=parseFloat($("r").value)||0,d=parseFloat($("d").value);
+  // use the stored full-precision values, not the (rounded) text in the boxes
+  const t=val("t"),l=val("l"),w=val("w"),r=isNaN(val("r"))?0:val("r"),d=val("d");
   let area,per,small,msg="";
   if(!(t>0)) msg="Enter a stencil thickness greater than 0.";
   else if(circle){ if(!(d>0)) msg="Enter a diameter greater than 0."; else {area=Math.PI*d*d/4;per=Math.PI*d;small=d;} }
   else if(!(l>0&&w>0)) msg="Enter a length and width greater than 0.";
-  else if(r<0||r>Math.min(l,w)/2+1e-12) msg="Corner radius must be between 0 and half of the smaller side ("+Math.min(l,w)/2+" "+u+").";
+  else if(r<0||r>Math.min(l,w)/2*(1+1e-9)) msg="Corner radius must be between 0 and half of the smaller side ("+Math.min(l,w)/2+" "+u+").";
   else {area=l*w-(4-Math.PI)*r*r;per=2*(l+w)-(8-2*Math.PI)*r;small=Math.min(l,w);}
   let ar,as,cf;
   if(!msg){
