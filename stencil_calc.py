@@ -85,6 +85,19 @@ def peak_radius(l, w):
     return l * w / (s + math.sqrt(max(0.0, s * s - K * l * w)))
 
 
+def _representable(r, l, w, t, rmax):
+    """Smallest typed mm value >= r that still passes the area ratio when re-entered."""
+    for d in range(3, 15):
+        sc = 10 ** (d - 1 - math.floor(math.log10(r)))
+        c = math.ceil(r * sc - 1e-9)
+        if c / sc < r * (1 - 1e-12):
+            c += 1
+        m = float(f"{c / sc:.14g}")
+        if m <= rmax * (1 + 1e-9) and _ar(l, w, t, m) >= 0.66 - 1e-9:
+            return m
+    return r
+
+
 def recommend_radius(length, width, thickness):
     """Recommend a corner radius (canonical mm) for a rectangular opening.
 
@@ -125,6 +138,8 @@ def recommend_radius(length, width, thickness):
                 lo = mid
         r = hi
         out["reason"] = "raised"
+    out["exact_radius"] = r
+    r = _representable(r, l, w, t, rmax)
     out.update(status="ok", radius=r, area=l * w - K * r * r,
                area_ratio=_ar(l, w, t, r), removed_pct=K * r * r / (l * w) * 100)
     return out

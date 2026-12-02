@@ -45,7 +45,7 @@ test("raised radius exercise", () => {
   assert.ok(found, "expected a raised case");
   const [t, r] = found;
   assert.ok(R.areaRatio(0.4, 0.4, t, r.radius) >= 0.66);
-  assert.ok(R.areaRatio(0.4, 0.4, t, r.radius - 1e-7) < 0.66);
+  assert.ok(R.areaRatio(0.4, 0.4, t, r.exactRadius - 1e-7) < 0.66);
 });
 test("aspect ratio failure and no-fit", () => {
   assert.equal(R.recommend(0.5, 0.3, 0.25).reason, "aspect");
@@ -56,4 +56,44 @@ test("aspect ratio failure and no-fit", () => {
 test("removed percentage and area", () => {
   const r = R.recommend(0.5, 0.3, 0.125);
   assert.ok(Math.abs(r.removedPct - (4 - Math.PI) * 0.076 ** 2 / 0.15 * 100) < 1e-9);
+});
+
+test("copied recommendation passes when re-entered, mm and mil", () => {
+  const MIL = 0.0254;
+  for (const fac of [1, MIL]) {
+    const r = R.recommend(0.35, 0.22, 0.1076, fac);
+    assert.equal(r.status, "ok");
+    const typedMm = Number(String(r.display)) * fac; // what a user gets by typing the shown value
+    assert.ok(R.areaRatio(0.35, 0.22, 0.1076, typedMm) >= 0.66 - R.TOL, "fac " + fac);
+    assert.ok(typedMm <= 0.22 / 2 * (1 + R.TOL));
+    assert.ok(Math.abs(typedMm - r.radius) < 1e-12);
+  }
+  const m = R.recommend(0.35, 0.22, 0.1076, 1);
+  assert.ok(m.display >= 0.0502283 && m.display < 0.0510);
+});
+test("representable radius passes across many sizes and units", () => {
+  for (const fac of [1, 0.0254]) for (let t = 0.07; t < 0.2; t += 0.0137)
+    for (const [l, w] of [[0.35, 0.22], [0.4, 0.4], [0.5, 0.3], [0.45, 0.25]]) {
+      const r = R.recommend(l, w, t, fac);
+      if (r.status !== "ok") continue;
+      const m = r.display * fac;
+      assert.ok(R.areaRatio(l, w, t, m) >= 0.66 - R.TOL && m <= Math.min(l, w) / 2 * (1 + R.TOL));
+    }
+});
+test("policy digits keep decision-relevant precision", () => {
+  assert.equal(R.fmtMm(0.24999), "0.24999");
+  assert.equal(R.fmtMm(0.25), "0.25");
+  assert.equal(R.pasteCoating(0.24999).paste, "T5");
+});
+test("ratio display never reads like the cutoff while failing", () => {
+  const D = 0.32999995, ar = D / (4 * 0.125);
+  assert.ok(ar < 0.66 - R.TOL);
+  const s = R.nearDisplay(ar, 0.66);
+  assert.ok(Number(s) < 0.66, s);
+  assert.equal(R.nearDisplay(0.66, 0.66), "0.6600");
+  assert.equal(R.nearDisplay(0.66 - 1e-12, 0.66), "0.6600"); // within tolerance: passes
+  assert.ok(Number(R.nearDisplay(1.5 - 1e-6, 1.5)) < 1.5);
+  assert.equal(R.nearDisplay(1.5, 1.5), "1.5000");
+  assert.ok(Number(R.nearDisplay(0.65996, 0.66)) < 0.66);
+  assert.equal(R.nearDisplay(0.7, 0.66), "0.70");
 });
